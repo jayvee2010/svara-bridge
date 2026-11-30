@@ -527,6 +527,45 @@ section,
   width: 100%;
 }
 
+.places {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.places a {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  text-decoration: none;
+  color: var(--ink-primary);
+  transition: background var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+}
+
+.places a:hover {
+  background: var(--surface-subtle);
+  border-color: var(--border-strong);
+}
+
+.places a strong {
+  font-family: var(--font-editorial);
+  font-size: 1.45rem;
+  font-weight: 400;
+  color: var(--ink-strong);
+  line-height: var(--leading-tight);
+}
+
+.places a span {
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+  line-height: var(--leading-normal);
+}
+
 .svara-bento-card {
   background: var(--surface-card);
   border: 1px solid var(--border-default);

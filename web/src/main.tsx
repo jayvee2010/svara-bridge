@@ -1829,15 +1829,48 @@ function Lab() {
 function Home() {
   const [scan, setScan] = useState(false);
   useSwitch(scan, 2000);
-  return <>
-    <Navigation activeRoute="/" />
-    <main><h1>Where would you like to talk?</h1>
-      <div className="places">{scenes.map(scene => <a data-scan key={scene.id} href={`/voice?scene=${scene.id}`}>
-        <strong>{scene.name}</strong><span>{scene.goal}</span></a>)}
-        <a data-scan href="/patient"><strong>At the clinic</strong><span>Discuss an appointment with a receptionist on a second device.</span></a>
-      </div><p><a data-scan href="/voice">My voice and free-form messages</a></p><a href="/lab">Test lab</a>
-      <p><button data-scan aria-pressed={scan} onClick={() => setScan(!scan)}>{scan ? "Pause scanning" : "Start switch scanning"}</button></p>
-    </main><Footer /></>;
+  return (
+    <>
+      <Navigation activeRoute="/" />
+      <main>
+        <div className="svara-page-header">
+          <div>
+            <div className="svara-kicker-row">
+              <span className="font-mono svara-kicker-label">SVARABRIDGE CONVERSATION SCENES</span>
+            </div>
+            <h1>Where would you like to talk?</h1>
+            <p style={{ margin: 0, maxWidth: "42rem" }}>
+              Choose a conversation setting to prepare your voice, or open the clinic relay directly.
+            </p>
+          </div>
+        </div>
+
+        <div className="places">
+          {scenes.map(scene => (
+            <a data-scan key={scene.id} href={`/voice?scene=${scene.id}`}>
+              <strong>{scene.name}</strong>
+              <span>{scene.goal}</span>
+            </a>
+          ))}
+          <a data-scan href="/patient">
+            <strong>At the clinic</strong>
+            <span>Discuss an appointment with a receptionist on a second device.</span>
+          </a>
+        </div>
+
+        <section>
+          <div className="actions" style={{ margin: 0 }}>
+            <a data-scan className="button primary" href="/voice">My voice and free-form messages</a>
+            <a className="button" href="/lab">Test lab</a>
+            <button data-scan aria-pressed={scan} onClick={() => setScan(!scan)}>
+              {scan ? "Pause scanning" : "Start switch scanning"}
+            </button>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
 }
 
 function App() {
