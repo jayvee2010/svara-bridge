@@ -3,7 +3,6 @@ import { speakQuickText } from "./audio";
 import { PlaybackGate } from "./playbackGate";
 import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
-import { Magnet } from "./Magnet";
 
 interface EmergencyTile {
   id: string;
@@ -154,45 +153,42 @@ export const SosView: React.FC = () => {
         <section className="svara-sos-stage" aria-label="Nightstand Emergency Mode">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1rem" }}>
             <div>
-              <div className="svara-kicker-row">
-                <span className="svara-kicker-dot" aria-hidden="true" />
-                <span className="font-mono svara-kicker-label" style={{ color: "var(--ice-mint)" }}>
-                  NIGHTSTAND SOS · LOW-LIGHT CARE MODE
-                </span>
-              </div>
-              <h1 style={{ color: "#FFFFFF", marginBottom: "0.25rem" }}>
-                Nightstand &amp; Caregiver Alert
-              </h1>
-              <p style={{ color: "var(--ice-mint)", margin: 0 }}>
-                High-contrast bedside controls to alert family or speak urgent requests with one tap.
-              </p>
+            <div className="svara-kicker-row">
+              <span className="font-mono svara-kicker-label" style={{ color: "var(--sos-stage-muted)" }}>
+                NIGHTSTAND SOS · LOW-LIGHT CARE MODE
+              </span>
             </div>
-            <div className="svara-sos-clock">
-              <div className="font-mono svara-sos-time">{timeStr || "—"}</div>
-              <div className="font-mono svara-sos-date">{dateStr}</div>
-            </div>
-          </div>
-
-          {errorNotice && <p role="alert">{errorNotice}</p>}
-
-          <div className={`svara-sos-chime-panel ${alarmActive ? "is-ringing" : ""}`}>
-            <span className="font-mono" style={{ fontSize: "0.78rem", letterSpacing: "0.1em", fontWeight: 700, color: alarmActive ? "#FFB4AF" : "var(--ice-mint)" }}>
-              {alarmActive ? "LOUD CAREGIVER CHIME ACTIVE" : "CAREGIVER CALL BELL"}
-            </span>
-            <p style={{ color: "rgba(255, 255, 255, 0.88)", maxWidth: "28rem", margin: "0.45rem auto 1.15rem", fontSize: "0.92rem" }}>
-              Plays a continuous alternating tone through your device speaker to alert caregivers in another room.
+            <h1 style={{ color: "var(--sos-stage-fg)", marginBottom: "0.25rem" }}>
+              Nightstand &amp; Caregiver Alert
+            </h1>
+            <p style={{ color: "var(--sos-stage-muted)", margin: 0 }}>
+              High-contrast bedside controls to alert family or speak urgent requests with one tap.
             </p>
-            <Magnet>
-              <button
-                type="button"
-                data-scan
-                onClick={alarmActive ? stopChime : startChime}
-                className={alarmActive ? "svara-sos-stop-btn" : "svara-sos-ring-btn"}
-              >
-                {alarmActive ? "STOP CAREGIVER CHIME" : "RING CAREGIVER CHIME"}
-              </button>
-            </Magnet>
           </div>
+          <div className="svara-sos-clock">
+            <div className="font-mono svara-sos-time">{timeStr || "—"}</div>
+            <div className="font-mono svara-sos-date">{dateStr}</div>
+          </div>
+        </div>
+
+        {errorNotice && <p role="alert">{errorNotice}</p>}
+
+        <div className={`svara-sos-chime-panel ${alarmActive ? "is-ringing" : ""}`}>
+          <span className="font-mono" style={{ fontSize: "0.78rem", letterSpacing: "0.1em", fontWeight: 700, color: alarmActive ? "#FECACA" : "var(--sos-stage-muted)" }}>
+            {alarmActive ? "LOUD CAREGIVER CHIME ACTIVE" : "CAREGIVER CALL BELL"}
+          </span>
+          <p style={{ color: "var(--sos-stage-fg)", maxWidth: "28rem", margin: "0.45rem auto 1.15rem", fontSize: "0.92rem" }}>
+            Plays a continuous alternating tone through your device speaker to alert caregivers in another room.
+          </p>
+          <button
+            type="button"
+            data-scan
+            onClick={alarmActive ? stopChime : startChime}
+            className={alarmActive ? "svara-sos-stop-btn" : "svara-sos-ring-btn"}
+          >
+            {alarmActive ? "STOP CAREGIVER CHIME" : "RING CAREGIVER CHIME"}
+          </button>
+        </div>
 
           <div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "0.85rem", flexWrap: "wrap", gap: "0.5rem" }}>

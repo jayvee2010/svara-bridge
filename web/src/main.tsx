@@ -29,11 +29,7 @@ import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
 import { VoiceVisual } from "./VoiceVisual";
 import { SpotlightCard } from "./SpotlightCard";
-import { Magnet } from "./Magnet";
-import { CircularText } from "./CircularText";
-import { DecryptedText } from "./DecryptedText";
-import { ShinyText } from "./ShinyText";
-import { ClickSpark } from "./ClickSpark";
+import { IconCheck, IconClock, IconHeart, IconRepeat, IconX } from "./Icons";
 import { PhraseLibrary } from "./PhraseLibrary";
 import { DecksView } from "./DecksView";
 import { SosView } from "./SosView";
@@ -44,11 +40,11 @@ import "./style.css";
 const SAMPLE_SLOT = slot("2026-12-04", "17:00");
 
 const QUICK_DOCK_ITEMS = [
-  { id: "yes", icon: "✓", hi: "हाँ", en: "Yes", speak: "हाँ, ठीक है।" },
-  { id: "no", icon: "✕", hi: "नहीं", en: "No", speak: "नहीं, धन्यवाद।" },
-  { id: "wait", icon: "⏳", hi: "रुकिए", en: "Wait", speak: "कृपया थोड़ा रुकिए, मुझे बोलने में समय लगता है।" },
-  { id: "thanks", icon: "🙏", hi: "धन्यवाद", en: "Thanks", speak: "आपका बहुत धन्यवाद।" },
-  { id: "repeat", icon: "🔁", hi: "दोहराइए", en: "Repeat", speak: "कृपया दोबारा बताइए।" },
+  { id: "yes", Icon: IconCheck, hi: "हाँ", en: "Yes", speak: "हाँ, ठीक है।" },
+  { id: "no", Icon: IconX, hi: "नहीं", en: "No", speak: "नहीं, धन्यवाद।" },
+  { id: "wait", Icon: IconClock, hi: "रुकिए", en: "Wait", speak: "कृपया थोड़ा रुकिए, मुझे बोलने में समय लगता है।" },
+  { id: "thanks", Icon: IconHeart, hi: "धन्यवाद", en: "Thanks", speak: "आपका बहुत धन्यवाद।" },
+  { id: "repeat", Icon: IconRepeat, hi: "दोहराइए", en: "Repeat", speak: "कृपया दोबारा बताइए।" },
 ];
 
 const mintBadgeStyle: CSSProperties = {
@@ -324,23 +320,14 @@ function Desk() {
         <div className="svara-page-header">
           <div>
             <div className="svara-kicker-row">
-              <span className="svara-kicker-dot" aria-hidden="true" />
               <span className="font-mono svara-kicker-label">CLINIC RECEPTION WORKSPACE</span>
             </div>
-            <h1><ShinyText>Demo clinic desk</ShinyText></h1>
+            <h1>Demo clinic desk</h1>
             <p role="status" style={{ margin: 0 }}>{pairing ? "Joining patient’s room…" : room.status}</p>
           </div>
           {room.ready && (
-            <span
-              className="font-mono"
-              style={{
-                ...mintBadgeStyle,
-                color: "var(--emerald-deep)",
-                padding: "0.38rem 0.88rem",
-                letterSpacing: "0.06em",
-              }}
-            >
-              <DecryptedText text="DESK CONNECTED" speed={25} maxIterations={5} />
+            <span className="svara-badge svara-badge-mint font-mono">
+              DESK CONNECTED
             </span>
           )}
         </div>
@@ -358,9 +345,8 @@ function Desk() {
           />
         )}
         {!room.credentials && !pairing && (
-          <SpotlightCard as="section" bracket>
+          <SpotlightCard as="section">
             <div className="svara-kicker-row">
-              <span className="svara-kicker-dot" aria-hidden="true" />
               <span className="font-mono svara-kicker-label">PAIRING REQUIRED</span>
             </div>
             <h2>Pair with Patient</h2>
@@ -428,24 +414,20 @@ function Desk() {
                 </label>
               </div>
               <div style={{ marginTop: "0.5rem" }}>
-                <Magnet>
-                  <button className="primary" disabled={!room.ready || room.state.appointment?.status === "confirmed"}>
-                    Send offer
-                  </button>
-                </Magnet>
+                <button className="primary" disabled={!room.ready || room.state.appointment?.status === "confirmed"}>
+                  Send offer
+                </button>
               </div>
             </form>
             {room.state.appointment?.status === "accepted" && (
               <div style={{ marginTop: "1rem" }}>
-                <Magnet>
-                  <button
-                    className="primary"
-                    disabled={!room.ready}
-                    onClick={() => void send({ type: "desk.confirm", offer_id: room.state.appointment!.offer_id })}
-                  >
-                    Confirm this appointment
-                  </button>
-                </Magnet>
+                <button
+                  className="primary"
+                  disabled={!room.ready}
+                  onClick={() => void send({ type: "desk.confirm", offer_id: room.state.appointment!.offer_id })}
+                >
+                  Confirm this appointment
+                </button>
               </div>
             )}
           </SpotlightCard>
@@ -977,23 +959,19 @@ function Patient() {
     <>
       <Navigation activeRoute="/patient" />
       <main>
-        {/* Polpharma Biologics Deep Forest Emerald Hero & Live Audio Stage */}
         <section className="svara-hero-emerald" aria-label="Voice Relay Command Stage">
-          <div className="svara-hero-orb-a" aria-hidden="true" />
-          <div className="svara-hero-orb-b" aria-hidden="true" />
           <div className="svara-hero-content">
             <div className="svara-hero-top-row">
               <div>
                 <div className="svara-kicker-row">
-                  <span className="svara-kicker-dot" aria-hidden="true" />
-                  <span className="font-mono svara-kicker-label" style={{ color: "var(--ice-mint)" }}>
+                  <span className="font-mono svara-kicker-label">
                     {inClinicCall ? "LIVE CLINIC RELAY" : "TAKE YOUR TIME · PAUSE-TOLERANT SPEECH"}
                   </span>
                 </div>
-                <h1 style={{ color: "#FFFFFF", marginBottom: "0.35rem" }}>
-                  <ShinyText>{inClinicCall ? "Clinic call" : "Call my clinic"}</ShinyText>
+                <h1 style={{ color: "var(--ink-on-hero)", marginBottom: "0.35rem" }}>
+                  {inClinicCall ? "Clinic call" : "Call my clinic"}
                 </h1>
-                <p role="status" style={{ color: "var(--ice-mint)", margin: 0 }}>
+                <p role="status" style={{ color: "var(--ink-on-hero-muted)", margin: 0 }}>
                   {room.status}{demo && " · Simulated clinic desk"}
                 </p>
               </div>
@@ -1004,36 +982,28 @@ function Patient() {
                   onClick={() => setShowOnboarding(true)}
                   className="svara-dot-pill-btn svara-dot-pill-light"
                 >
-                  <span className="svara-dot-matrix" aria-hidden="true"><span /><span /><span /><span /></span>
-                  <span>✧ Guided Tour</span>
+                  <span>Guided Tour</span>
                 </button>
-                <div className="desktop-only" style={{ opacity: 0.92 }}>
-                  <CircularText tone="light" text=" • SVARA BRIDGE • CALM VOICE RELAY • " radius={38} spinDuration={24} onHover="speedUp" />
-                </div>
               </div>
             </div>
 
             {(!inClinicCall) && (
               <div className="svara-hero-call-strip">
                 <div>
-                  <h2 style={{ color: "#FFFFFF", margin: "0 0 0.25rem", fontSize: "1.35rem" }}>
+                  <h2 style={{ margin: "0 0 0.25rem", fontSize: "1.35rem" }}>
                     Whenever you're ready, I'm listening.
                   </h2>
-                  <p style={{ color: "rgba(255, 255, 255, 0.86)", margin: 0, fontSize: "0.92rem" }}>
+                  <p style={{ margin: 0, fontSize: "0.92rem" }}>
                     Start a private clinic call, test the exchange with our simulated desk, or speak aloud right away.
                   </p>
                 </div>
                 <div className="actions" style={{ margin: 0 }}>
-                  <Magnet>
-                    <button data-scan className="primary svara-coral-hero-btn" disabled={creating} onClick={() => void start(false)}>
-                      Call my clinic
-                    </button>
-                  </Magnet>
-                  <Magnet>
-                    <button data-scan className="svara-glass-hero-btn" disabled={creating} onClick={() => void start(true)}>
-                      Try a sample call
-                    </button>
-                  </Magnet>
+                  <button data-scan className="primary" disabled={creating} onClick={() => void start(false)}>
+                    Call my clinic
+                  </button>
+                  <button data-scan disabled={creating} onClick={() => void start(true)}>
+                    Try a sample call
+                  </button>
                 </div>
               </div>
             )}
@@ -1075,9 +1045,8 @@ function Patient() {
 
         {/* Clinic Invite Bar */}
         {room.ready && !room.state.desk_connected && !demo && (
-          <SpotlightCard as="section" bracket>
+          <SpotlightCard as="section">
             <div className="svara-kicker-row">
-              <span className="svara-kicker-dot" aria-hidden="true" />
               <span className="font-mono svara-kicker-label">SINGLE-USE DESK LINK</span>
             </div>
             <h2>Invite the clinic</h2>
@@ -1096,11 +1065,10 @@ function Patient() {
 
         <AppointmentStatus room={room} />
 
-        {/* Live Voice Sphere & Interactive Controls (Paired Call OR Standalone Speech Assistant) */}
+        {/* Live Voice Stage & Interactive Controls (Paired Call OR Standalone Speech Assistant) */}
         {(room.ready && room.state.desk_connected) || !inClinicCall ? (
-          <SpotlightCard as="section" bracket style={{ textAlign: "center" }}>
+          <SpotlightCard as="section" style={{ textAlign: "center" }}>
             <div className="svara-kicker-row" style={{ justifyContent: "center" }}>
-              <span className="svara-kicker-dot" aria-hidden="true" />
               <span className="font-mono svara-kicker-label">
                 {inClinicCall ? "ACTIVE TURN CAPTURE" : "LIVE SPEECH ASSISTANT"}
               </span>
@@ -1118,15 +1086,11 @@ function Patient() {
 
             <div className="actions" style={{ maxWidth: "34rem", margin: "1rem auto" }}>
               {phase === "recording" ? (
-                <Magnet>
-                  <button className="primary" data-scan onClick={finishRecording}>Finish recording</button>
-                </Magnet>
+                <button className="primary" data-scan onClick={finishRecording}>Finish recording</button>
               ) : (
-                <Magnet>
-                  <button className="primary" data-scan disabled={phase !== "idle"} onClick={() => void beginRecording()}>
-                    Start speaking
-                  </button>
-                </Magnet>
+                <button className="primary" data-scan disabled={phase !== "idle"} onClick={() => void beginRecording()}>
+                  Start speaking
+                </button>
               )}
               {phase === "idle" && (
                 <button data-scan onClick={() => {
@@ -1170,7 +1134,7 @@ function Patient() {
                     Request another time
                   </button>
                   <button type="button" data-scan disabled={phase !== "idle" || aiBusy} onClick={() => void requestAiReplies()}>
-                    {aiBusy ? "Generating ideas…" : "✧ AI reply ideas"}
+                    {aiBusy ? "Generating ideas…" : "AI reply ideas"}
                   </button>
                 </div>
 
@@ -1228,33 +1192,35 @@ function Patient() {
           </SpotlightCard>
         ) : null}
 
-        {/* Ice Mint Instant Conversational Dock (Always 1-Tap AAC Access) */}
+        {/* Instant Conversational Dock (Always 1-Tap AAC Access) */}
         <section className="svara-quick-dock svara-mint-band" aria-label="Instant Conversational Dock">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.65rem" }}>
             <div className="svara-kicker-row" style={{ margin: 0 }}>
-              <span className="svara-kicker-dot" aria-hidden="true" />
-              <span className="font-mono svara-kicker-label" style={{ color: "var(--emerald-deep)" }}>
+              <span className="font-mono svara-kicker-label">
                 INSTANT CONVERSATIONAL DOCK · 1-TAP SPEECH
               </span>
             </div>
-            <a href="/decks" className="font-mono" style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--emerald-deep)" }}>
+            <a href="/decks" className="font-mono" style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--ink-strong)" }}>
               More daily decks →
             </a>
           </div>
           <div className="svara-dock-pills">
-            {QUICK_DOCK_ITEMS.map(item => (
-              <button
-                key={item.id}
-                type="button"
-                data-scan
-                className={`svara-dock-btn ${dockBusyId === item.id ? "is-speaking" : ""}`}
-                onClick={() => void handleQuickDock(item)}
-              >
-                <span className="dock-icon" aria-hidden="true">{item.icon}</span>
-                <span className="dock-hi" lang="hi">{dockBusyId === item.id ? "…" : item.hi}</span>
-                <span className="dock-en">{item.en}</span>
-              </button>
-            ))}
+            {QUICK_DOCK_ITEMS.map(item => {
+              const Icon = item.Icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-scan
+                  className={`svara-dock-btn ${dockBusyId === item.id ? "is-speaking" : ""}`}
+                  onClick={() => void handleQuickDock(item)}
+                >
+                  <span className="dock-icon" aria-hidden="true"><Icon size={16} /></span>
+                  <span className="dock-hi" lang="hi">{dockBusyId === item.id ? "…" : item.hi}</span>
+                  <span className="dock-en">{item.en}</span>
+                </button>
+              );
+            })}
           </div>
         </section>
 
@@ -1417,7 +1383,6 @@ function Patient() {
                   onClick={() => void requestAiRepair()}
                   className="svara-dot-pill-btn"
                 >
-                  <span className="svara-dot-matrix" aria-hidden="true"><span /><span /><span /><span /></span>
                   <span>{aiBusy ? "Checking clarity privately…" : "AI clarity assist (Private)"}</span>
                 </button>
                 {aiRepair && (
@@ -1550,28 +1515,24 @@ function Patient() {
                   </button>
                 )}
                 {inClinicCall ? (
-                  <Magnet>
+                  <button
+                    className="primary"
+                    data-scan
+                    disabled={!reviewable || readRevision !== draft.eventId}
+                    onClick={() => void sendDraft()}
+                  >
+                    Approve and send
+                  </button>
+                ) : (
+                  <>
                     <button
                       className="primary"
                       data-scan
-                      disabled={!reviewable || readRevision !== draft.eventId}
-                      onClick={() => void sendDraft()}
+                      disabled={!canSpeakStandalone}
+                      onClick={() => void readBack()}
                     >
-                      Approve and send
+                      Speak aloud (In-room)
                     </button>
-                  </Magnet>
-                ) : (
-                  <>
-                    <Magnet>
-                      <button
-                        className="primary"
-                        data-scan
-                        disabled={!canSpeakStandalone}
-                        onClick={() => void readBack()}
-                      >
-                        Speak aloud (In-room)
-                      </button>
-                    </Magnet>
                     <button
                       type="button"
                       data-scan

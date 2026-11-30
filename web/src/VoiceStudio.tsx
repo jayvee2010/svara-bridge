@@ -7,10 +7,7 @@ import { useSwitch } from "./useSwitch";
 import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
 import { SpotlightCard } from "./SpotlightCard";
-import { Magnet } from "./Magnet";
-import { DecryptedText } from "./DecryptedText";
-import { CircularText } from "./CircularText";
-import { ShinyText } from "./ShinyText";
+import { IconUpload, IconWave } from "./Icons";
 
 import { scenes, wording, type Language as Lang } from "./everyday";
 type AudioClip = { id: string; url: string; blob: Blob };
