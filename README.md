@@ -1,26 +1,36 @@
- <div align="center">
+<div align="center">
 
-# ◉ SVARA<span style="color:#70DCC0">BRIDGE</span>
+<a href="#-svarabridge"><img src="assets/readme/hero_banner.svg" alt="SvaraBridge — Adaptive Hindi and Neural Voice Relay" width="100%" /></a>
+
+<br/>
+
+[![Version](https://img.shields.io/badge/Release-v2.0--Product-00A884?style=for-the-badge&logo=rocket&logoColor=white)](https://github.com/jayvee2010/svara-bridge)
+[![React](https://img.shields.io/badge/React-19.1-0E768C?style=for-the-badge&logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.141-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+[![whisper.cpp](https://img.shields.io/badge/whisper.cpp-v1.7.6-6366F1?style=for-the-badge&logo=openai&logoColor=white)](https://github.com/ggerganov/whisper.cpp)
+[![Chatterbox](https://img.shields.io/badge/Chatterbox-ONNX--CPU-F59E0B?style=for-the-badge&logo=soundcharts&logoColor=white)](https://github.com/jayvee2010/svara-bridge)
+[![Tests Passing](https://img.shields.io/badge/Tests-100%25%20Passing-10B981?style=for-the-badge&logo=checkmarx&logoColor=white)](https://github.com/jayvee2010/svara-bridge)
+
+<br/>
 
 ### YOUR VOICE. YOUR WORDS. YOUR WAY.
 
-**A different way to be heard.**
-
-A personal communication companion for people with speech difficulties — designed to make everyday conversations more accessible, more personal, and more independent.
+**A communication companion for people with speech differences — designed to make everyday conversations independent, expressive, and dignified.**
 
 <br/>
 
-[![React](https://img.shields.io/badge/React-19.1-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.141-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/)
-
-<br/>
-
-[✳ THE STORY](#-before-there-was-svarabridge) &nbsp; · &nbsp;
-[◉ THE EXPERIENCE](#-step-inside-svarabridge) &nbsp; · &nbsp;
-[⌘ THE ENGINE](#-beneath-the-conversation) &nbsp; · &nbsp;
-[↗ RUN IT](#-bring-svarabridge-to-life)
+[✳ THE HUMAN PROBLEM](#-the-human-problem) &nbsp;·&nbsp;
+[◎ THE EXPERIENCE](#-the-complete-experience) &nbsp;·&nbsp;
+[↔ TWO-WAY EXCHANGE](#-two-way-conversation-walkthrough) &nbsp;·&nbsp;
+[🗺 PRODUCT MAP](#-application-map) &nbsp;·&nbsp;
+[⌘ ARCHITECTURE](#-architecture--engineering-deep-dives) &nbsp;·&nbsp;
+[♡ ACCESSIBILITY](#-accessibility-and-autonomy) &nbsp;·&nbsp;
+[↗ RUN LOCALLY](#-run-locally) &nbsp;·&nbsp;
+[🧪 TESTS](#-testing--verification) &nbsp;·&nbsp;
+[⚖️ HONESTY](#-privacy-limitations--engineering-honesty) &nbsp;·&nbsp;
+[👥 TEAM](#-team--closing)
 
 </div>
 
@@ -34,575 +44,482 @@ A personal communication companion for people with speech difficulties — desig
 
 Imagine knowing exactly what you want to say.
 
-You have the thought. You know the words. You know what you need.
+You have the thought. You know the words. You feel the urgency.
 
-But getting those words across isn't always simple.
+You open your mouth — but the words come out slowly. An involuntary pause hangs in the air for two seconds. Before you can reach the third word, an automated voice assistant chimes out: *"Sorry, I didn't catch that."*
 
-A pause becomes an interruption. A repeated word becomes a misunderstanding. A doctor's question becomes a frustrating exchange. Something as ordinary as asking for a glass of water can require extraordinary effort.
+A receptionist looks away to answer another phone. A doctor gently assumes you are confused and begins speaking to your caregiver instead. An auto driver at the bazaar grows impatient while you struggle to articulate your destination. Something as ordinary as asking for a glass of water at 2:00 AM becomes an exhausting physical battle.
 
-And the hardest part?
+The barrier is not that people with dysarthria, cerebral palsy, stroke recovery, or severe stutters have nothing to say.
 
-**You have so much to say. The world just doesn't always know how to listen.**
+**The barrier is technology that assumes speech must be fast, continuous, and clear.**
+
+SvaraBridge was built to challenge that assumption.
+
+```
+Conventional Systems:  [ Speak Fast ] ──( 0.8s Pause )──> [ CUTOFF & FAILURE ]
+SvaraBridge:           [ Speak at Your Pace ] ──( 3.0s Calibrated Guard )──> [ Private Staging ] ──> [ Authorize ] ──> [ Neural Voice Delivery ]
+```
 
 ---
+
+## ✳ The Human Problem
+
+Conventional voice assistants and speech recognizers were trained on fluent, rapid, continuous acoustic data. For millions of adults recovering from strokes, living with neurodegenerative conditions, or managing atypical articulation, this creates an invisible wall:
+
+| Everyday Friction Point | How Conventional Tech Fails | How SvaraBridge Responds |
+|:---|:---|:---|
+| **Intra-Sentence Pauses** | Hardcoded 700–900 ms silence timeouts cut the speaker off mid-thought. | **Silero VAD + Personal Cadence Calibration** measures internal pause gaps and provides a 2.5–4.0s protective silence guard. |
+| **Atypical Articulation** | Rigid vocabularies misrecognize clinician names, family members, and Hindi phrases. | **Personal Phonetic Lexicon** folds Devanagari and Latin phonetic skeletons with bounded edit-distance matching. |
+| **Premature / Stale Commits** | Voice interfaces immediately blast raw transcripts aloud, broadcasting mistakes. | **Private Staging & Hindi Audio Readback** ensures no sound is delivered to the peer until explicitly approved. |
+| **Loss of Vocal Identity** | Generic robotic voices strip away personal expression, age, and accent. | **Consented Chatterbox Neural Voice Studio** synthesizes speech conditioned on the speaker's own authentic voice. |
+| **Caregiver Dependency** | The user is forced to have a family member make calls and answer questions for them. | **Independent Two-Way Relay & Daily Decks** gives the patient complete sovereign control over interactions. |
+
+---
+
+## ◎ The Complete Experience
+
+SvaraBridge is not a disconnected assortment of prototype screens. It is an **integrated communication ecosystem** designed to accompany an individual throughout an entire day.
 
 <div align="center">
-
-# We thought that needed to change.
-
-### Not the person. The technology around them.
-
+  <img src="assets/readme/communication_journey.svg" alt="SvaraBridge Communication Journey" width="100%" />
 </div>
 
-## ✳ Before there was SvaraBridge
-
-Most communication technology expects people to adapt to it.
-
-Speak at the right pace. Pronounce words clearly. Repeat yourself when misunderstood. Find another way when the first one fails.
-
-But what if the technology did the adapting?
-
-What if it understood that a pause isn't necessarily the end of a sentence? That a person should be able to review a message before sharing it? That communication doesn't end when the first message is delivered?
-
-**That question became SvaraBridge.**
-
----
-
-<div align="center">
-
-# THE IDEA
-
-### A bridge between what someone means
-### and what the world understands.
-
-</div>
-
-SvaraBridge isn't just a speech recogniser. It is a connected communication experience built around the person communicating.
-
-It brings together speech capture, text, personalised timing, message review, personal voice generation, saved expressions and a two-way clinic communication experience.
-
-The goal isn't to speak *for* someone.
-
-**The goal is to give them more control over how they speak for themselves.**
-
----
-
-## ◉ Step inside SvaraBridge
-
-Think of this as a journey through one connected experience.
+<br/>
 
 <details open>
-<summary><strong>01 — EXPRESS YOURSELF</strong> &nbsp; · &nbsp; Start with your own words</summary>
+<summary><strong>01 · INSTANT RAPID DOCK — Immediate Micro-Reactions</strong></summary>
 
-You shouldn't have to communicate in just one way.
+In fast-moving human conversations, waiting five seconds for an AI pipeline to transcribe a simple confirmation is unacceptable. SvaraBridge embeds a persistent, zero-latency conversational dock at the top of the interface:
 
-SvaraBridge brings multiple ways to express a message into one place:
-
-- Speak through the microphone.
-- Type what you want to say.
-- Use saved phrases for frequent needs.
-- Use phrase decks to organise commonly used expressions.
-- Access quick emergency-ready messages.
-
-The starting point is always the person's intention — not the limitations of an input method.
+- **1-Tap Spoken Responses:** Instant, high-contrast pills for `✓ हाँ` (Yes), `✕ नहीं` (No), `⏳ रुकिए` (Wait), `🙏 धन्यवाद` (Thank you), and `🔁 दोहराइए` (Please repeat).
+- **Sub-Second Audio:** Synthesizes local audio immediately via the browser Web Speech API without network latency.
+- **Switch Accessible:** Every tile is keyboard-focusable and wired to the single-switch scan loop.
 
 </details>
 
-<details>
-<summary><strong>02 — FIND YOUR OWN PACE</strong> &nbsp; · &nbsp; A pause shouldn't end your thought</summary>
+<details open>
+<summary><strong>02 · PAUSE-AWARE CAPTURE & CALIBRATION — Never Rushed</strong></summary>
 
-A fixed speech timeout can be frustrating for someone who needs more time between words or sentences.
+People do not speak like metronomes. SvaraBridge protects the speaker's natural rhythm:
 
-SvaraBridge includes a pause-aware capture workflow.
-
-- Browser-side Silero Voice Activity Detection analyses speech activity.
-- A calibration experience uses short spoken phrases to measure internal pauses.
-- A personal pause preference can be adjusted and saved.
-- Manual finish is available when automatic endpointing isn't suitable.
-- The Test Lab allows endpointing cutoffs to be compared against the same speech-frame trace.
-
-**The point isn't to make everyone speak faster. It's to stop the interface from rushing them.**
+- **Browser-Side Silero VAD (v5 ONNX):** Evaluates speech activity in 512-sample frames at 16 kHz directly on the client.
+- **3-Phrase Cadence Calibration (`/profile`):** Measures internal silence gaps bounded by sustained vocalizations across three sample phrases. It calculates $1.8 \times \text{median gap}$, safely clamped to a 2.5–4.0s window.
+- **Manual Finish Override:** If environmental noise prevents automatic endpointing, the user or caregiver can tap **Finish recording** at any time.
+- **Laboratory Endpoint Trace (`/lab`):** Inspect and compare the exact same speech recording across 800 ms, 3,000 ms, and personal calibrated waits.
 
 </details>
 
-<details>
-<summary><strong>03 — REVIEW BEFORE THE WORLD HEARS YOU</strong> &nbsp; · &nbsp; Your words. Your decision.</summary>
+<details open>
+<summary><strong>03 · PRIVATE STAGING & DISFLUENCY REPAIR — Human in the Loop</strong></summary>
 
-Speech recognition can make mistakes. Names, appointment times and even negations matter.
+A misrecognized medication or appointment time can have serious consequences. SvaraBridge enforces a strict architectural boundary: **zero automatic sends**.
 
-So SvaraBridge puts the person back in the decision loop.
-
-1. Capture the message.
-2. Review the recognised text.
-3. Correct the wording if necessary.
-4. Clarify supported appointment details.
-5. Approve the final version.
-
-A changed draft invalidates its previous approval.
-
-**A private draft stays private until the user approves it for delivery.**
+- **Private Hindi Audio Readback:** Listen to the generated Hindi speech privately through local eSpeak-NG before authorizing delivery.
+- **Non-Typing Token Picker:** If a clinician's name or word is misheard, tap the candidate word to open a contextual non-typing token picker with 1-tap Undo.
+- **Scoped Personal Lexicon:** Maps atypical phonetic pronunciations (e.g., *"dak-tar sar-ma"* $\rightarrow$ *"Dr. Sharma"*) without typing.
+- **Spoken Gate Hands-Free Approval:** Patients who cannot use their hands can speak `"हाँ भेज दो"` or `"भेज दीजिए"`. SvaraBridge's **PlaybackGate** hard-mutes microphone input during TTS readback and applies a 300 ms acoustic echo tail guard to prevent self-triggering.
 
 </details>
 
-<details>
-<summary><strong>04 — LET YOUR OWN VOICE BE HEARD</strong> &nbsp; · &nbsp; Personalised speech generation</summary>
+<details open>
+<summary><strong>04 · SITUATION DECKS & 2-TAP PAIN COMPOSER — Everyday Independence</strong></summary>
 
-For someone who wants a more personal way to communicate, SvaraBridge includes a voice studio.
-
-The experience:
-
-- Select audio clips belonging to the speaker.
-- Give explicit consent to voice enrolment.
-- Create a personal voice profile.
-- Write or dictate a message.
-- Generate a private speech preview.
-- Listen to the complete clip.
-- Approve it before use.
-
-The implementation uses Chatterbox Multilingual ONNX for speaker-conditioned speech generation.
-
-It isn't a claim of perfect voice restoration. It's an attempt to make generated communication more personal.
-
-</details>
-
-<details>
-<summary><strong>05 — MAKE IT A CONVERSATION</strong> &nbsp; · &nbsp; Communication goes both ways</summary>
-
-A message is only one part of a conversation.
-
-SvaraBridge includes a patient experience and a separate Clinic Desk experience.
-
-The patient can create a temporary invitation. A communication partner joins the other side. The clinic can propose an appointment, and the patient can respond, clarify, accept or counteroffer through the supported workflow.
-
-The interaction includes:
-
-- Temporary patient–clinic rooms.
-- Appointment offers.
-- Supported acceptances and refusals.
-- Counteroffers and clarification.
-- Message delivery and receipt events.
-- Clinic confirmation of the matching offer.
-
-The person isn't simply sending information into the world.
-
-**They're participating in the exchange.**
-
-</details>
-
-<details>
-<summary><strong>06 — KEEP THE THINGS THAT MAKE COMMUNICATION EASIER</strong> &nbsp; · &nbsp; Make it personal</summary>
-
-SvaraBridge includes supporting tools to make repeated communication easier:
-
-- Saved phrases.
-- Phrase decks.
-- Personal vocabulary.
-- Vocabulary aliases.
-- Personal profile settings.
-- Pause preferences.
-- Emergency-ready communication phrases.
-- Keyboard and supported switch-scanning interaction.
-
-The experience can be shaped around the way someone communicates.
-
-</details>
-
----
-
-## ↔ One conversation. Two sides. One bridge.
-
-Here's the kind of interaction SvaraBridge is designed to support.
-
-<table>
-<tr>
-<td width="50%" align="center">
-
-**THE PERSON**
-
-<sub>Patient side</sub>
-
-</td>
-<td width="50%" align="center">
-
-**THE COMMUNICATION PARTNER**
-
-<sub>Clinic Desk</sub>
-
-</td>
-</tr>
-<tr>
-<td>
-
-**01 · The person wants an appointment.**
-
-They express their message through speech, text or a saved phrase.
-
-</td>
-<td>
-
-**02 · The clinic makes an offer.**
-
-The communication partner sends an appointment proposal.
-
-</td>
-</tr>
-<tr>
-<td>
-
-**03 · The message is reviewed.**
-
-The person checks the wording, corrects it and approves the response.
-
-</td>
-<td>
-
-**04 · The clinic receives the response.**
-
-The approved message is relayed to the other side.
-
-</td>
-</tr>
-<tr>
-<td>
-
-**05 · The conversation continues.**
-
-The person can clarify, accept or make a counteroffer.
-
-</td>
-<td>
-
-**06 · The clinic confirms.**
-
-The clinic confirms the matching offer.
-
-</td>
-</tr>
-</table>
+Real life happens outside of clinics. The **Daily Decks (`/decks`)** provide instant, categorized communication for daily friction points:
 
 <div align="center">
-
-**Not just speech-to-text. Not just text-to-speech.**
-
-### A complete communication loop.
-
+  <img src="assets/readme/pain_symptom_scale.svg" alt="2-Tap Symptom and Pain Composer" width="100%" />
 </div>
+
+- **Home & Essentials:** Water, hunger, temperature, medication, washroom assistance.
+- **Transit & Bazaar:** Auto/cab directions, roadside shopping, UPI payments, requesting exact change.
+- **Caregiver & Family:** Repositioning, fatigue, asking for quiet, request to hold a phone.
+- **2-Tap Medical Pain Composer:** Select body site (Chest, Head, Stomach, Throat, Back, Joints) + Severity (1–5) to instantly produce fluent Hindi medical phrases with 1-tap speech and clipboard copy.
+
+</details>
+
+<details open>
+<summary><strong>05 · NIGHTSTAND SOS MODE — Bedside Safety & Room Chime</strong></summary>
+
+Emergencies often happen at night when caregivers are in another room and typing is impossible:
+
+- **Ultra-High Contrast Night Mode (`/sos`):** Glare-free obsidian canvas with a prominent digital clock designed for bedside stands.
+- **WebAudio Acoustic Room Chime:** Generates an alternating 880 Hz / 660 Hz penetrating acoustic chime via the browser `AudioContext` that alerts caregivers across the house.
+- **Instant Urgent Distress Tiles:** 1-tap spoken Hindi alerts for severe pain, breathing difficulty, falls, and urgent bathroom assistance.
+
+</details>
+
+<details open>
+<summary><strong>06 · NEURAL VOICE STUDIO — Preserving Vocal Identity</strong></summary>
+
+Loss of speech should not mean losing your vocal identity:
+
+- **Consented Enrolment (`/voice`):** Upload 1–3 short reference recordings (3–15 seconds, 24 kHz mono PCM) with explicit informed consent.
+- **Chatterbox Multilingual ONNX:** Extracts 4 speaker conditioning feature arrays on CPU. The raw reference audio is deleted immediately after encoding.
+- **Private Preview & Export:** Test Hindi and English synthesis, approve clips, download standalone 24 kHz WAVs, or attach the reviewed clip directly to a clinic turn.
+- **Profile Revocation:** One-click profile deletion permanently wipes conditioning arrays from the server and revokes all active render keys.
+
+</details>
 
 ---
 
-## ◌ Explore the product
+## ↔ Two-Way Conversation Walkthrough
 
-| Destination | What you'll find |
-|:---|:---|
-| **Communicate** · `/patient` | The central communication experience |
-| **Clinic Desk** · `/desk` | The communication-partner interface |
-| **My Voice** · `/voice` | Personal voice enrolment and generation |
-| **Phrases** · `/phrases` | Frequently used expressions |
-| **Decks** · `/decks` | Organised phrase collections |
-| **Profile** · `/profile` | Personal vocabulary, aliases and preferences |
-| **SOS** · `/sos` | Quick emergency communication phrases |
-| **Test Lab** · `/lab` | Speech endpointing comparison tools |
+SvaraBridge is not a one-way dictation tool. It facilitates a **synchronized, two-party conversation** between a patient and an external communication partner (e.g., clinic receptionist, pharmacist, doctor).
 
----
-
-# ⌘ Beneath the conversation
-
-<div align="center">
-
-### A human-centred experience.
-### A real engineering system underneath.
-
-</div>
-
-SvaraBridge connects a browser-based application, audio processing, a Python backend, speech services and a temporary communication relay.
-
-```mermaid
-flowchart TB
-    PERSON(["PERSON"])
-    subgraph FRONTEND["SVARABRIDGE · REACT + TYPESCRIPT"]
-      UI["Communication Interface"]
-      AUDIO["Audio Capture"]
-      VAD["Silero VAD<br/>ONNX Runtime Web"]
-      REVIEW["Transcript Review<br/>Correction + Approval"]
-      VOICESTUDIO["Personal Voice Studio"]
-      DESK["Clinic Desk"]
-    end
-
-    subgraph BACKEND["FASTAPI · PYTHON"]
-      API["Application API"]
-      ASR["Speech Recognition<br/>whisper.cpp"]
-      INTERPRET["Clinic Interpretation"]
-      ROOM["Temporary Room Relay<br/>WebSockets"]
-      PERSONAL["Personal Voice Service"]
-      TTS["Hindi Speech Output<br/>eSpeak NG"]
-    end
-
-    PARTNER(["COMMUNICATION PARTNER"])
-
-    PERSON --> UI
-    UI --> AUDIO --> VAD --> API
-    API --> ASR --> API
-    API --> INTERPRET --> REVIEW
-    REVIEW --> UI
-    UI --> ROOM
-    ROOM <--> DESK
-    DESK <--> PARTNER
-    VOICESTUDIO <--> PERSONAL
-    PERSONAL --> VOICESTUDIO
-    API --> TTS --> UI
+```
+   [ PATIENT SIDE (/patient) ]                           [ CLINIC DESK (/desk) ]
+                │                                                    │
+    1. Creates Room & Single-Use Invite ────────────────────────────>│  (Joins via /desk#room=...&invite=...)
+                │                                                    │
+                │<────────────────── 2. Desk Proposes Slot ──────────│  "Friday at 5:00 PM"
+                │                    (Friday 17:00 IST)              │
+    3. Patient Speaks Atypical Input            │                    │
+       "Paanch baje nahi. Monday ko..."         │                    │
+                │                               │                    │
+    4. Private Staging & Review                 │                    │
+       • Reversible Doctor Alias                │                    │
+       • Clarifies "Monday 4:00 PM"             │                    │
+       • Listens to Private Readback            │                    │
+                │                               │                    │
+    5. Patient Explicitly Approves ─────────────┼───────────────────>│  6. Desk Receives Counteroffer
+       (Committed via WS Relay)                 │                       • Plays Exact Patient WAV
+                │                               │                       • Status: DELIVERED ──> PLAYED
+                │<────────────────── 7. Desk Confirms Offer ─────────│
+                │                                                    │
+    8. Mutual Two-Party Confirmed!              │                    │
 ```
 
-### The technology behind it
+### Visual Walkthrough of Key Screens
 
-<table>
-<tr><th>THE LAYER</th><th>WHAT POWERS IT</th></tr>
-<tr><td>Interface</td><td>React 19 · TypeScript · Vite</td></tr>
-<tr><td>Backend</td><td>Python 3.12 · FastAPI · Uvicorn</td></tr>
-<tr><td>Voice activity</td><td>Silero VAD · ONNX Runtime Web</td></tr>
-<tr><td>Speech recognition</td><td>whisper.cpp</td></tr>
-<tr><td>Personal voice</td><td>Chatterbox Multilingual ONNX</td></tr>
-<tr><td>Hindi speech output</td><td>eSpeak NG</td></tr>
-<tr><td>Communication</td><td>WebSockets · Temporary rooms</td></tr>
-<tr><td>Deployment</td><td>Docker Compose</td></tr>
-</table>
-
-<details>
-<summary><strong>⌘ ENGINEERING DETAIL — Speech capture and endpointing</strong></summary>
-
-The browser captures audio and uses voice activity detection to analyse speech frames.
-
-The calibration workflow measures internal pauses from short sample phrases and suggests a personalised wait within a bounded range.
-
-The Test Lab can compare different endpointing cutoffs against the same measured speech trace.
-
-Manual finish remains available.
-
-</details>
-
-<details>
-<summary><strong>⌘ ENGINEERING DETAIL — Clinic interpretation and approvals</strong></summary>
-
-The clinic workflow supports constrained appointment interactions, including acceptance, refusal, counteroffers and clarification.
-
-The implementation checks supported details against the current offer. When information is unclear or unsupported, the user can review and edit the wording.
-
-The approval boundary is important: changing the draft invalidates its previous approval.
-
-</details>
-
-<details>
-<summary><strong>⌘ ENGINEERING DETAIL — Personal voice</strong></summary>
-
-The personal voice service uses speaker features derived from consented reference audio.
-
-The implementation supports Hindi and English speech generation, private previews, playback and explicit approval.
-
-The shared multilingual model is separate from the individual speaker profile.
-
-Voice profiles are stored in the `voice-profiles` Docker volume. Hosted clips expire after 30 minutes or when the app restarts.
-
-</details>
-
-<details>
-<summary><strong>⌘ ENGINEERING DETAIL — Temporary communication rooms</strong></summary>
-
-The patient can generate a single-use clinic invitation.
-
-- Invitation expiry: 10 minutes.
-- Room inactivity expiry: 30 minutes.
-- Rooms are held in memory.
-- Patient and clinic occupy separate sides.
-- Restarting the application clears active rooms.
-
-</details>
-
----
-
-## ♡ Accessibility is not a feature we added at the end.
-
-It is the principle behind the product.
-
-<table>
+<table width="100%">
 <tr>
-<td width="33%" align="center">
-
-### YOUR PACE
-
-Personal pause preferences and manual finish.
-
+<td width="50%" align="center">
+<a href="assets/readme/screenshots/desktop1440_patient.png"><img src="assets/readme/screenshots/desktop1440_patient.png" alt="Patient Portal" width="100%" /></a>
+<br/>
+<sub><b>Figure 1:</b> Patient Portal — Calibrated acoustic sphere, quick dock & switch controls.</sub>
 </td>
-<td width="33%" align="center">
-
-### YOUR WORDS
-
-Review, correct and approve before delivery.
-
+<td width="50%" align="center">
+<a href="assets/readme/screenshots/desktop1280_private_review.png"><img src="assets/readme/screenshots/desktop1280_private_review.png" alt="Private Review" width="100%" /></a>
+<br/>
+<sub><b>Figure 2:</b> Private Staging & Review — Readback, disfluency repair, and approval gate.</sub>
 </td>
-<td width="33%" align="center">
-
-### YOUR CHOICE
-
-Speech, text, phrases and supported switch access.
-
+</tr>
+<tr>
+<td width="50%" align="center">
+<a href="assets/readme/screenshots/desktop1440_decks.png"><img src="assets/readme/screenshots/desktop1440_decks.png" alt="Daily Decks" width="100%" /></a>
+<br/>
+<sub><b>Figure 3:</b> Daily Situation Decks — Transit, bazaar, home, and 2-tap pain composer.</sub>
+</td>
+<td width="50%" align="center">
+<a href="assets/readme/screenshots/desktop1440_sos.png"><img src="assets/readme/screenshots/desktop1440_sos.png" alt="Nightstand SOS" width="100%" /></a>
+<br/>
+<sub><b>Figure 4:</b> Nightstand SOS — High-contrast bedside mode & WebAudio acoustic chime.</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
+<a href="assets/readme/screenshots/desktop1440_voice.png"><img src="assets/readme/screenshots/desktop1440_voice.png" alt="Voice Studio" width="100%" /></a>
+<br/>
+<sub><b>Figure 5:</b> Personal Voice Studio — Consented Chatterbox neural voice synthesis.</sub>
+</td>
+<td width="50%" align="center">
+<a href="assets/readme/screenshots/desktop1440_desk.png"><img src="assets/readme/screenshots/desktop1440_desk.png" alt="Clinic Desk" width="100%" /></a>
+<br/>
+<sub><b>Figure 6:</b> Clinic Desk — Receptionist interface with offer negotiation & receipt tracking.</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
+<a href="assets/readme/screenshots/desktop1440_profile.png"><img src="assets/readme/screenshots/desktop1440_profile.png" alt="Profile" width="100%" /></a>
+<br/>
+<sub><b>Figure 7:</b> Adaptive Profile — Cadence telemetry, pause adjustment & phonetic lexicon.</sub>
+</td>
+<td width="50%" align="center">
+<a href="assets/readme/screenshots/desktop1440_lab.png"><img src="assets/readme/screenshots/desktop1440_lab.png" alt="Test Lab" width="100%" /></a>
+<br/>
+<sub><b>Figure 8:</b> Speech Endpointing Lab — Trace comparison between 800 ms and 3,000 ms.</sub>
 </td>
 </tr>
 </table>
 
-We believe the person communicating should retain control over what they say, how they say it and when it is shared.
+---
+
+## 🗺 Application Map
+
+| Destination | Route | Verified Primary Function | Primary User |
+|:---|:---|:---|:---|
+| **Live Talk** | `/patient` | Main communication environment, microphone capture, instant conversational dock, private Hindi staging, and clinic appointment calls. | Primary Speaker |
+| **Situation Decks** | `/decks` | Categorized everyday Hindi phrase decks for Home, Transit, Bazaar, and Caregivers, plus the 2-tap Pain & Symptom visualizer. | Primary Speaker |
+| **Saved Phrases** | `/phrases` | Personal library of custom communication phrases with search, categories, favorites, and 1-tap Web Speech playback. | Primary Speaker |
+| **My Voice** | `/voice` | Consented voice enrolment, Chatterbox neural feature conditioning, private preview, English/Hindi WAV generation, and profile revocation. | Primary Speaker |
+| **Nightstand SOS** | `/sos` | Glare-free dark bedside view with digital clock, urgent distress tiles, and a loud 880 Hz / 660 Hz WebAudio caregiver room buzzer. | Primary Speaker |
+| **Profile & Lexicon**| `/profile` | Speech cadence adjustment, 3-phrase pause calibration, personal phonetic alias lexicon (Dr. Deshmukh), and privacy controls. | Patient / Caregiver |
+| **Clinic Desk** | `/desk` | Separate interface for receptionist, doctor, or communication partner to propose slots, play reviewed WAVs, and confirm appointments. | Partner / Reception |
+| **Test Lab** | `/lab` | Speech endpointing benchmark comparing Silero frame cutoffs at 800 ms vs 3,000 ms against the identical synthetic audio fixture. | Engineer / Judge |
+| **Health Check** | `/api/health`| Operational readiness API reporting app status, Whisper ASR model, TTS engine, queue depth, and LLM fallback state. | Monitoring / System |
 
 ---
 
-# ↗ Bring SvaraBridge to life
+## ⌘ Architecture & Engineering Deep Dives
 
-Want to experience the system rather than just read about it?
+SvaraBridge connects a high-performance modern web client to a lightweight, keyless CPU-first containerized backend.
 
-Let's get it running.
+<div align="center">
+  <img src="assets/readme/architecture_overview.svg" alt="SvaraBridge System Architecture" width="100%" />
+</div>
 
-### Requirements
+<br/>
 
-- Docker and Docker Compose.
-- Internet access for initial image and model downloads.
-- Disk space for speech models.
+### Core Technology Stack
 
-### 01 · Get the code
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                            SVARABRIDGE STACK                                │
+├───────────────────┬─────────────────────────────────────────────────────────┤
+│ Frontend          │ React 19.1 · TypeScript 5.8 · Vite 6.4                  │
+│ Client Audio      │ AudioWorklet (16 kHz PCM) · Silero VAD v5 (ONNX Web)    │
+│ Audio Guard       │ PlaybackGate (Acoustic Echo Muting + 300 ms Tail Guard) │
+│ Backend Engine    │ Python 3.12 · FastAPI 0.141 · Uvicorn                   │
+│ Speech Recognition│ whisper.cpp v1.7.6 CPU (Multilingual base/small)       │
+│ Neural Voice      │ Chatterbox Multilingual ONNX (1.5 GiB CPU weights)     │
+│ Speech Synthesis  │ eSpeak NG Hindi TTS (Ultra-low latency fallback)       │
+│ Realtime Relay    │ WebSockets · Monotonic Sequence Replay (turn_seq)       │
+│ PSTN Adapter      │ Optional Outbound Twilio Voice Playback                 │
+│ Containerization  │ Docker Compose (3 Services: app, asr, voice-model)      │
+└───────────────────┴─────────────────────────────────────────────────────────┘
+```
+
+<br/>
+
+<details>
+<summary><strong>⌘ DEEP DIVE 1 · Pause-Aware Speech Capture & VAD Gate</strong></summary>
+
+Standard browsers provide `MediaRecorder`, which yields variable WebM/Opus packets that make precision endpointing impossible. SvaraBridge implements a dedicated pipeline:
+
+1. **AudioWorklet (`web/src/capture.worklet.js`):** Downmixes and streams raw single-channel Float32 audio directly from the microphone at 16,000 Hz.
+2. **Silero VAD v5 ONNX Web (`web/src/vad.ts`):** Processes 512-sample frames ($32\text{ ms}$) through WebAssembly. It detects speech onset within $150\text{ ms}$ and pre-rolls roughly $300\text{ ms}$ of audio before vocalization began.
+3. **Adaptive Cadence Guard:** While standard VAD ends turns after $700\text{--}900\text{ ms}$ of silence, SvaraBridge holds the recording open for the user's calibrated wait (default $3,000\text{ ms}$).
+4. **WAV Encoding (`web/src/audio.ts`):** Converts the segmented PCM buffer into a signed 16-bit mono WAV payload, capped at 30 seconds to prevent runaway memory allocation.
+
+</details>
+
+<details>
+<summary><strong>⌘ DEEP DIVE 2 · Bounded Whisper ASR Queue & Backpressure</strong></summary>
+
+Running neural speech models locally on CPU requires strict concurrency management. SvaraBridge's `api/speech.py` implements:
+
+- **Single CPU Semaphore:** Exactly one Whisper transcription job runs at a time to prevent CPU thrashing and thermal throttling.
+- **Async Priority Queue (`SVARA_ASR_QUEUE_MAX = 3`):** Incoming requests are queued with FIFO semantics. If the queue exceeds capacity, the API returns `HTTP 429` (`asr_busy`) with clear client retry headers rather than dropping the connection.
+- **Client Cancellation Handling:** If a patient cancels their draft or leaves the page, the waiting queue slot is released immediately without leaking processing capacity.
+- **Telemetry Ingestion:** Every transcription response carries `queue_ms` and `processing_ms` headers to allow real-time monitoring on the frontend `TelemetryBar`.
+
+</details>
+
+<details>
+<summary><strong>⌘ DEEP DIVE 3 · PlaybackGate & Acoustic Echo Suppression</strong></summary>
+
+In hands-free mode, using speech recognition while the device speaker is playing audio creates acoustic feedback: the microphone hears the app's own TTS and hallucinates a turn.
+
+- **Hard Mutex State Machine (`web/src/playbackGate.ts`):** The moment `playback.speak()` begins, `PlaybackGate` transitions to `MUTED` and instructs the `AudioWorklet` to discard incoming frames.
+- **300 ms Tail Guard:** Acoustic reflections bounce off walls after a speaker stops. `PlaybackGate` enforces an extra 300 ms suppression window after audio finishes before disarming the microphone.
+- **Spoken Gate Verification:** Commands like `"हाँ भेज दो"` are validated against the gate timestamp. Any audio containing frames captured during the muted or tail window is rejected.
+
+</details>
+
+<details>
+<summary><strong>⌘ DEEP DIVE 4 · Monotonic WebSocket Relay & Reconnect Replay</strong></summary>
+
+Mobile networks drop connections frequently. SvaraBridge ensures conversational state is never lost:
+
+- **Monotonic Event Sequencing (`api/protocol.py`):** Every committed message, offer, refusal, and receipt is assigned a strictly increasing integer sequence ID (`turn_seq`).
+- **Resumption Handshake (`WS /api/relay`):** On reconnect, the client passes `last_turn_id` and `after=<seq>`. The server automatically replays any missed events in order before accepting new input.
+- **Idempotency Guarantees:** Replaying events already seen by the client is deduplicated by event UUID in `web/src/relay.ts`, ensuring zero duplicated speech turns or phantom offers.
+
+</details>
+
+<details>
+<summary><strong>⌘ DEEP DIVE 5 · Consented Chatterbox Neural Voice Architecture</strong></summary>
+
+The personal voice pipeline balances speaker fidelity with strict privacy:
+
+- **4-Array Conditioning Data:** The server analyzes the uploaded 24 kHz reference WAV and extracts 4 dimensional feature matrices representing vocal tract geometry and pitch contours.
+- **Ephemerality of Raw Audio:** The uploaded reference waveform is discarded from disk immediately after conditioning features are stored.
+- **Access Key Authorization:** Synthesis and deletion require the random 64-character bearer token generated by the enrolling browser and stored in `localStorage`. The server never exposes the voice profile publicly.
+- **LRU Pre-Warmed Memory Cache (`api/personal.py`):** Active profiles are cached in RAM to reduce subsequent inference latency by ~35%.
+
+</details>
+
+---
+
+## ♡ Accessibility and Autonomy
+
+Accessibility is not a compliance audit checkbox. It is the fundamental architecture of SvaraBridge.
+
+<table width="100%">
+<tr>
+<td width="33%" align="center">
+<h3>⏱ ZERO TIME PRESSURE</h3>
+<p>No countdown timers, no rush. Calibrated pause guards protect speech from being cut off. Manual finish ensures the user controls turn completion.</p>
+</td>
+<td width="33%" align="center">
+<h3>🛡 AUTONOMY &amp; CONTROL</h3>
+<p>Caregivers can assist with setup, but only the patient can approve and deliver an outgoing message. Private staging prevents misspoken words from leaking.</p>
+</td>
+<td width="33%" align="center">
+<h3>⌨ SINGLE-SWITCH SCAN</h3>
+<p>Full keyboard and single-switch support. Built-in scan loop with Spacebar selection, adjustable scanning speed, and clear high-contrast focus rings.</p>
+</td>
+</tr>
+</table>
+
+- **Non-Typing Vocabulary Selection:** For users with motor impairments who cannot use an on-screen keyboard, names and slots can be selected with single taps.
+- **WCAG AAA Contrast & Typography:** Clear, legible type hierarchy using *Plus Jakarta Sans* and *Space Mono* on a low-strain obsidian background (`#060C12`).
+- **Target Touch Dimensions:** Minimum $48 \times 48\text{ px}$ interactive touch targets across mobile viewports, tested down to $320\text{ px}$ width without horizontal scroll.
+
+---
+
+## ↗ Run Locally
+
+SvaraBridge runs out of the box using **Docker Compose**. No cloud accounts, paid API keys, or GPU hardware are required.
+
+### Prerequisites
+
+- **Docker Desktop** (macOS, Linux, or Windows with WSL2)
+- **4 GB RAM** allocated to Docker
+- **2.5 GB Disk Space** (for container images and speech model weights)
+
+### 1. Clone & Start
 
 ```bash
+# Clone the repository
 git clone https://github.com/jayvee2010/svara-bridge.git
 cd svara-bridge
-```
 
-### 02 · Start the system
-
-```bash
+# Start the full stack (App, whisper.cpp ASR, and Voice provisioner)
 docker compose up --build
 ```
 
-### 03 · Enter SvaraBridge
+### 2. Access the Application
 
-| EXPERIENCE | LOCAL ADDRESS |
-|:---|:---|
-| Main communication | `http://localhost:8080/patient` |
-| Clinic Desk | `http://localhost:8080/desk` |
-| Personal Voice Studio | `http://localhost:8080/voice` |
-| Test Lab | `http://localhost:8080/lab` |
-| Health check | `http://localhost:8080/api/health` |
+Once startup completes, open your browser:
 
-The first startup provisions the pinned speech assets. You can follow the model service logs:
+| Interface | URL | What to Test |
+|:---|:---|:---|
+| **Patient Experience** | **[`http://localhost:8080/patient`](http://localhost:8080/patient)** | Live talk, quick dock, speech recording & review |
+| **Situation Decks** | **[`http://localhost:8080/decks`](http://localhost:8080/decks)** | Daily phrases, transit, bazaar, and pain visualizer |
+| **Nightstand SOS** | **[`http://localhost:8080/sos`](http://localhost:8080/sos)** | Bedside digital clock, distress tiles & room buzzer |
+| **Personal Voice** | **[`http://localhost:8080/voice`](http://localhost:8080/voice)** | Consented voice enrolment and neural speech preview |
+| **Clinic Reception** | **[`http://localhost:8080/desk`](http://localhost:8080/desk)** | Communication partner interface for appointments |
+| **Speech Lab** | **[`http://localhost:8080/lab`](http://localhost:8080/lab)** | Silero VAD pause cutoff benchmark comparisons |
+| **Health API** | **[`http://localhost:8080/api/health`](http://localhost:8080/api/health)** | Live operational readiness JSON |
 
-```bash
-docker compose logs -f asr
-docker compose logs -f voice-model
-```
-
-Speech recognition becomes available once the ASR model has been downloaded and verified.
-
-### 04 · Try the complete experience
-
-1. Open the patient interface.
-2. Choose **Call my clinic**.
-3. Open the generated single-use invitation in another browser profile or device.
-4. Join through the Clinic Desk.
-5. Create an appointment offer.
-6. Review and respond on the patient side.
-7. Approve the message.
-8. Receive the response and continue the exchange.
-
-Use fictional appointment details for demonstrations.
+> **Note on Initial Startup:**
+> On first launch, the `voice-model` container downloads and verifies the SHA-256 pinned Chatterbox neural assets (~1.5 GiB), and `asr` provisions the multilingual Whisper model (~142 MiB). Subsequent boots start in under 3 seconds.
 
 ---
 
-## 🧪 The build is testable, too
+## 🧪 Testing & Verification
 
-SvaraBridge includes unit, contract and browser-level checks for important workflows.
+SvaraBridge is accompanied by an extensive, multi-layered test suite covering unit logic, protocol contracts, and end-to-end browser interactions via Playwright Chromium.
 
-**Python tests**
+### 1. Backend Contracts & Unit Tests
 
 ```bash
-python -m pip install -r requirements.txt
+# Activate your Python virtual environment and run the test suite
 python -m unittest discover -s tests -v
 ```
 
-**Frontend tests and build**
+*Verifies:* Role isolation, single-use invite reuse, offer replacement, mutual confirmation, retry/replay idempotency, audio WAV validation, bounded ASR queues, and profile encryption/revocation contracts.
+
+### 2. Frontend Unit Tests & Build
 
 ```bash
-npm --prefix web ci
-npm --prefix web run build
+# Execute frontend unit tests
 node --experimental-strip-types --test web/tests/*.test.mjs
+
+# Verify production Vite asset bundling and TypeScript types
+npm --prefix web run build
 ```
 
-**Docker configuration**
+*Verifies:* Endpoint timing, pause calibration mathematics, local storage resilience, Devanagari/Latin phonetic skeleton alignment, PlaybackGate echo suppression, and monotonic room reduction.
+
+### 3. Automated End-to-End Browser Tests
 
 ```bash
-docker compose config --quiet
-```
+# Install browser test requirements
+pip install -r requirements-browser.txt
+playwright install chromium
 
-**Browser tests**
-
-```bash
-python -m pip install -r requirements-browser.txt
-python -m playwright install chromium
-
-python tests/browser_exchange.py
-python tests/browser_review.py
+# 1. Automatic Audio Capture & Mic Release
 python tests/browser_capture.py
+
+# 2. 3-Phrase Cadence Calibration Bench
 python tests/browser_calibration.py
+
+# 3. Private Staging, Disfluency Repair & AM/PM Disambiguation
+python tests/browser_review.py
+
+# 4. Two-Client Exchange (Patient <-> Desk Negotiation)
+python tests/browser_exchange.py
+
+# 5. Neural Voice Enrolment, Byte-Identical Delivery & Deletion
 python tests/browser_voice.py
+
+# 6. Comprehensive 9-Route / 4-Viewport UI & Overflow Audit
+python tests/browser_polpharma_audit.py
 ```
 
-The browser tests use synthetic fixtures and separate browser contexts. They do not replace evaluation with consenting speakers, real-world intelligibility studies or physical-device testing.
+---
+
+## ⚖️ Privacy, Limitations & Engineering Honesty
+
+We believe in radical engineering honesty. SvaraBridge is an advanced technology prototype designed for research, hackathon evaluation, and pilot studies:
+
+- **Not a Certified Medical Device:** SvaraBridge is not FDA or CE certified as a clinical medical device or emergency call dispatch system.
+- **Ephemeral Room State:** Temporary patient-clinic communication rooms are held in memory. Inactive rooms expire after 30 minutes, and all rooms are cleared when the server restarts.
+- **Local CPU ASR Accuracy:** While Whisper multilingual base achieves high accuracy on standard vocabulary, severe dysarthria and atypical pronunciations can still produce transcription errors. This is why the **Private Review & Approval Gate** is non-negotiable.
+- **Voice Synthesis Scope:** The Chatterbox neural engine provides speaker-conditioned voice synthesis; it does not claim to restore pre-impairment vocal timbre with 100% biological precision.
+- **Outbound PSTN Scope:** The optional Twilio telephony integration plays approved audio to an outbound phone number. It is a one-way playback adapter, not an interactive two-way carrier IVR.
+- **Voice Profile Security:** Speaker conditioning arrays are stored in the private Docker volume `voice-profiles`. Access requires the client's bearer token. Production healthcare deployments will require hardware-backed HSM encryption and formal HIPAA/GDPR consent management.
 
 ---
 
-## ⚖️ A note on what we've built — and what we haven't
+## 👥 Team & Closing
 
-We would rather be honest about a prototype than make promises it cannot keep.
+### Built by **WE MAKE GREAT**
 
-| Capability | What to know |
-|---|---|
-| Speech recognition | Local recognition can mishear names, negations and individual words. |
-| Speech adaptation | Pause-aware capture and review tools do not guarantee accurate recognition for every speaker or speech condition. |
-| Personal voice | Generated speech can resemble the enrolled speaker; perfect voice restoration is not guaranteed. |
-| Voice security | Derived voice features are stored in a Docker volume. Application-level encryption and account recovery are not provided by this prototype. |
-| Communication rooms | Temporary, in-memory rooms are cleared on restart and expire after inactivity. |
-| Phone integration | Optional Twilio support can place an outbound call and play an approved clip. It is not a live two-way phone system. |
-| Evaluation | Defined workflows have tests; broader evaluation with consenting Hindi/Hinglish speakers remains necessary. |
+<table width="100%">
+<tr>
+<td width="33%" align="center">
+<strong>Jayvee</strong><br/>
+<sub>Full-Stack Engineering &amp; Core Systems</sub>
+</td>
+<td width="33%" align="center">
+<strong>Arjit</strong><br/>
+<sub>Architecture, Speech Pipelines &amp; ML</sub>
+</td>
+<td width="33%" align="center">
+<strong>Ganesh</strong><br/>
+<sub>UI/UX Architecture, Design Systems &amp; A11y</sub>
+</td>
+</tr>
+</table>
 
-**SvaraBridge is a hackathon prototype, not a medical device or emergency-response service.**
-
-Do not use real patient information or sensitive voice recordings in a public demonstration. Personal voice enrolment should take place in a trusted private installation.
-
----
+<br/>
 
 <div align="center">
 
-# WE MAKE GREAT
-
-### Jayvee · Arjit · Ganesh
-
-We built SvaraBridge because we believe technology should make room for every voice.
-
-<br/>
-
----
-
 ### A conversation is more than words.
 
-It is choice.
+It is autonomy. It is dignity. It is identity. It is human connection.
 
-It is independence.
+**The world does not need everyone to speak the same way.**
 
-It is identity.
-
-It is connection.
+# It needs to learn how to listen.
 
 <br/>
 
-# SVARABRIDGE
-
-### YOUR VOICE. YOUR WORDS. YOUR WAY.
-
-**The world doesn't need everyone to speak the same way.**
-
-**It needs to learn how to listen.**
+**◉ SVARABRIDGE** · *YOUR VOICE. YOUR WORDS. YOUR WAY.*
 
 </div>

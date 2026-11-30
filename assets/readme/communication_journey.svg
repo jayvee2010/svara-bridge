@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 240" width="100%" height="auto">
+  <defs>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#090D16" />
+    </linearGradient>
+    <linearGradient id="stepArrow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#70DCC0" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.8" />
+    </linearGradient>
+  </defs>
+
+  <style>
+    .step-num { font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; fill: #70DCC0; }
+    .step-title { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 14px; font-weight: 700; fill: #F8FAFC; }
+    .step-desc { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 11px; font-weight: 400; fill: #94A3B8; line-height: 1.4; }
+    .step-tech { font-family: 'Space Mono', monospace; font-size: 9.5px; font-weight: 600; fill: #64748B; }
+  </style>
+
+  <rect width="1100" height="240" rx="12" fill="#04080D" stroke="#1E293B" stroke-width="1" />
+
+  <!-- Connecting Flow Pipeline Line -->
+  <line x1="80" y1="120" x2="1020" y2="120" stroke="#1E293B" stroke-width="2" />
+  <line x1="80" y1="120" x2="880" y2="120" stroke="url(#stepArrow)" stroke-width="2" stroke-dasharray="6 6" />
+
+  <!-- Step 1: Intention & Input -->
+  <g transform="translate(40, 30)">
+    <rect width="150" height="180" rx="8" fill="url(#cardGrad)" stroke="#1E293B" stroke-width="1" />
+    <circle cx="75" cy="32" r="16" fill="#0F2E2B" stroke="#70DCC0" stroke-width="1.5" />
+    <text x="75" y="36" text-anchor="middle" class="step-num">01</text>
+    <text x="75" y="72" text-anchor="middle" class="step-title">Express</text>
+    <text x="75" y="98" text-anchor="middle" class="step-desc">
+      <tspan x="75" dy="0">Spoken words, tap,</tspan>
+      <tspan x="75" dy="16">1-tap quick dock,</tspan>
+      <tspan x="75" dy="16">or situation decks.</tspan>
+    </text>
+    <rect x="20" y="145" width="110" height="20" rx="4" fill="#020617" />
+    <text x="75" y="159" text-anchor="middle" class="step-tech">Any Modality</text>
+  </g>
+
+  <!-- Step 2: Pause-Aware Capture -->
+  <g transform="translate(210, 30)">
+    <rect width="150" height="180" rx="8" fill="url(#cardGrad)" stroke="#1E293B" stroke-width="1" />
+    <circle cx="75" cy="32" r="16" fill="#0C2538" stroke="#38BDF8" stroke-width="1.5" />
+    <text x="75" y="36" text-anchor="middle" class="step-num" fill="#38BDF8">02</text>
+    <text x="75" y="72" text-anchor="middle" class="step-title">Protect Pause</text>
+    <text x="75" y="98" text-anchor="middle" class="step-desc">
+      <tspan x="75" dy="0">Silero VAD respects</tspan>
+      <tspan x="75" dy="16">personal cadence</tspan>
+      <tspan x="75" dy="16">without cutoff.</tspan>
+    </text>
+    <rect x="20" y="145" width="110" height="20" rx="4" fill="#020617" />
+    <text x="75" y="159" text-anchor="middle" class="step-tech">2.5–4.0s Calibrated</text>
+  </g>
+
+  <!-- Step 3: Local Interpretation -->
+  <g transform="translate(380, 30)">
+    <rect width="150" height="180" rx="8" fill="url(#cardGrad)" stroke="#1E293B" stroke-width="1" />
+    <circle cx="75" cy="32" r="16" fill="#1E1E38" stroke="#818CF8" stroke-width="1.5" />
+    <text x="75" y="36" text-anchor="middle" class="step-num" fill="#818CF8">03</text>
+    <text x="75" y="72" text-anchor="middle" class="step-title">Interpret</text>
+    <text x="75" y="98" text-anchor="middle" class="step-desc">
+      <tspan x="75" dy="0">Local Whisper ASR</tspan>
+      <tspan x="75" dy="16">+ personal phonetic</tspan>
+      <tspan x="75" dy="16">lexicon mapping.</tspan>
+    </text>
+    <rect x="20" y="145" width="110" height="20" rx="4" fill="#020617" />
+    <text x="75" y="159" text-anchor="middle" class="step-tech">whisper.cpp + Alias</text>
+  </g>
+
+  <!-- Step 4: Private Staging & Review -->
+  <g transform="translate(550, 30)">
+    <rect width="150" height="180" rx="8" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.5" />
+    <circle cx="75" cy="32" r="16" fill="#2E1B36" stroke="#F472B6" stroke-width="1.5" />
+    <text x="75" y="36" text-anchor="middle" class="step-num" fill="#F472B6">04</text>
+    <text x="75" y="72" text-anchor="middle" class="step-title">Review &amp; Edit</text>
+    <text x="75" y="98" text-anchor="middle" class="step-desc">
+      <tspan x="75" dy="0">Private Hindi audio</tspan>
+      <tspan x="75" dy="16">readback, 1-tap undo,</tspan>
+      <tspan x="75" dy="16">non-typing repair.</tspan>
+    </text>
+    <rect x="20" y="145" width="110" height="20" rx="4" fill="#020617" />
+    <text x="75" y="159" text-anchor="middle" class="step-tech">Zero Stale Commits</text>
+  </g>
+
+  <!-- Step 5: Explicit Human Approval Gate -->
+  <g transform="translate(720, 30)">
+    <rect width="150" height="180" rx="8" fill="url(#cardGrad)" stroke="#00A884" stroke-width="1.5" />
+    <circle cx="75" cy="32" r="16" fill="#0A332C" stroke="#34D399" stroke-width="1.5" />
+    <text x="75" y="36" text-anchor="middle" class="step-num" fill="#34D399">05</text>
+    <text x="75" y="72" text-anchor="middle" class="step-title">Authorize</text>
+    <text x="75" y="98" text-anchor="middle" class="step-desc">
+      <tspan x="75" dy="0">Patient explicitly</tspan>
+      <tspan x="75" dy="16">approves via tap</tspan>
+      <tspan x="75" dy="16">or Spoken Gate.</tspan>
+    </text>
+    <rect x="20" y="145" width="110" height="20" rx="4" fill="#020617" />
+    <text x="75" y="159" text-anchor="middle" class="step-tech">Strict Human Gate</text>
+  </g>
+
+  <!-- Step 6: Acoustic Delivery & Resolution -->
+  <g transform="translate(890, 30)">
+    <rect width="170" height="180" rx="8" fill="url(#cardGrad)" stroke="#1E293B" stroke-width="1" />
+    <circle cx="85" cy="32" r="16" fill="#1C2D37" stroke="#70DCC0" stroke-width="1.5" />
+    <text x="85" y="36" text-anchor="middle" class="step-num">06</text>
+    <text x="85" y="72" text-anchor="middle" class="step-title">Two-Way Relay</text>
+    <text x="85" y="98" text-anchor="middle" class="step-desc">
+      <tspan x="85" dy="0">Personal neural voice</tspan>
+      <tspan x="85" dy="16">plays to clinic desk,</tspan>
+      <tspan x="85" dy="16">family, or caregiver.</tspan>
+    </text>
+    <rect x="25" y="145" width="120" height="20" rx="4" fill="#020617" />
+    <text x="85" y="159" text-anchor="middle" class="step-tech">Chatterbox / Relay</text>
+  </g>
+</svg>

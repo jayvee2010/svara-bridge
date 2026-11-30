@@ -208,6 +208,29 @@ These entries describe Jayvee’s source repository and its environment. The int
   - `python tests/browser_exchange.py`: 100% pass (live Hindi TTS playback, desk exchange, counteroffer, approval).
   - `python tests/browser_voice.py`: 100% pass (neural voice enrollment, preview, byte-for-byte WAV delivery, revocation).
 
+## Latest handoff — 30 November 2026 (Unforgettable Editorial README & Vector Asset Suite)
+
+- **Changed.** Created an immersive, interactive, emotionally compelling, and technically rigorous GitHub README for SvaraBridge:
+  - **Custom Vector Graphics (`assets/readme/`):**
+    - `hero_banner.svg`: Bespoke 1200x500 header illustrating the acoustic bridge metaphor (atypical expressive cadence $\rightarrow$ calibrated 3.0s pause guard $\rightarrow$ confident neural reconstructed voice), brand typography, and feature micro-chips.
+    - `communication_journey.svg`: 6-stage human pipeline diagram (Express $\rightarrow$ Protect Pause $\rightarrow$ Interpret $\rightarrow$ Review & Edit $\rightarrow$ Authorize Gate $\rightarrow$ Two-Way Relay).
+    - `architecture_overview.svg`: 4-tier system architecture diagram detailing client application, application gateway, local speech services, and storage lifetime boundaries.
+    - `pain_symptom_scale.svg`: 2-tap symptom and pain composer diagram showing location selection, severity slider (1–5), and instant Hindi speech synthesis.
+  - **Embedded Real Screenshots (`assets/readme/screenshots/`):**
+    - High-resolution, optimized screenshots of all 8 core views plus the private review disfluency repair modal.
+  - **Information Architecture & Editorial Narrative:**
+    - Narrative journey centering human dignity, autonomy, and the gap between intention and understanding.
+    - Interactive `<details>` deep dives on Silero VAD, bounded Whisper queues, PlaybackGate echo suppression, and monotonic WebSockets.
+    - Complete, verified application route map, Docker Compose installation instructions, and testing commands.
+    - Honest accounting of limitations (hackathon prototype, in-memory room lifetimes, CPU ASR boundaries, non-clinical status).
+- **Verified.**
+  - All SVG and PNG assets verified existing on disk and resolving via relative links.
+  - `python -m unittest discover -s tests -v`: 13/13 backend unit tests passed.
+  - `node --experimental-strip-types --test web/tests/*.test.mjs`: 17/17 frontend unit tests passed.
+  - `python tests/browser_polpharma_audit.py`: 100% passed across all 9 routes and 4 viewports with 0 errors.
+  - Verified live deployment on `http://localhost:8080`.
+- **Where to resume.**
+  - Work is staged and committed on branch `Version_2`. Ready to push to `origin/Version_2`.
 ## Previous handoff — product branch integration, 30 November 2026
 
 - **Ancestry.** The common ancestor is the consented voice release at `132976a`. Upstream `0364d07` added three two-turn everyday conversations. Jayvee’s seven commits through `786bfba` contributed the redesigned suite, onboarding, phrase library, decks, bedside alarm, scoped vocabulary, spoken confirmation, speech queue, replay improvements, assistance providers and test coverage. Both histories are parents of the integration.
