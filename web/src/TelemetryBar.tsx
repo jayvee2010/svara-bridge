@@ -20,36 +20,14 @@ const pillChipStyle: CSSProperties = {
   alignItems: "center",
   padding: "0.22rem 0.62rem",
   borderRadius: "9999px",
-  background: "var(--surface-well)",
-  border: "1px solid var(--border-subtle)",
-  color: "var(--text-primary)",
-  fontSize: "0.7rem",
+  background: "var(--surface-subtle)",
+  border: "1px solid var(--border-default)",
+  color: "var(--ink-primary)",
+  fontSize: "0.75rem",
   fontWeight: 600,
   lineHeight: 1.3,
   fontVariantNumeric: "tabular-nums lining-nums",
   maxWidth: "100%",
-  overflowWrap: "anywhere",
-};
-
-const bentoTileStyle: CSSProperties = {
-  padding: "0.7rem 0.85rem",
-};
-
-const bentoLabelStyle: CSSProperties = {
-  color: "var(--text-muted)",
-  fontSize: "0.62rem",
-  fontWeight: 700,
-  letterSpacing: "0.08em",
-  textTransform: "uppercase",
-};
-
-const bentoValueStyle: CSSProperties = {
-  color: "var(--text-strong)",
-  fontSize: "0.8rem",
-  fontWeight: 700,
-  marginTop: "0.24rem",
-  lineHeight: 1.35,
-  fontVariantNumeric: "tabular-nums lining-nums",
   overflowWrap: "anywhere",
 };
 
@@ -83,10 +61,7 @@ export function TelemetryBar({ metrics }: { metrics: TelemetrySnapshot }) {
   ];
 
   return (
-    <aside
-      aria-label="Live telemetry"
-      className="svara-telemetry-bar"
-    >
+    <aside aria-label="Live telemetry" className="svara-telemetry-bar">
       <div
         style={{
           display: "flex",
@@ -103,10 +78,9 @@ export function TelemetryBar({ metrics }: { metrics: TelemetrySnapshot }) {
           style={{
             background: "transparent",
             border: "none",
-            boxShadow: "none",
-            padding: 0,
-            minHeight: "auto",
-            color: "var(--text-secondary)",
+            padding: "0.25rem 0",
+            minHeight: "40px",
+            color: "var(--ink-secondary)",
             fontSize: "0.75rem",
             display: "flex",
             alignItems: "center",
@@ -127,10 +101,7 @@ export function TelemetryBar({ metrics }: { metrics: TelemetrySnapshot }) {
               height: "8px",
               borderRadius: "50%",
               flexShrink: 0,
-              background: isOffline ? "var(--coral)" : "var(--status-success)",
-              boxShadow: isOffline
-                ? "0 0 0 3px var(--status-warning-bg)"
-                : "0 0 0 3px var(--status-success-bg)",
+              background: isOffline ? "var(--status-warning-fg)" : "var(--status-success-fg)",
               display: "inline-block",
             }}
           />
@@ -139,8 +110,8 @@ export function TelemetryBar({ metrics }: { metrics: TelemetrySnapshot }) {
             style={{
               letterSpacing: "0.08em",
               textTransform: "uppercase",
-              color: "var(--text-strong)",
-              fontSize: "0.7rem",
+              color: "var(--ink-strong)",
+              fontSize: "0.75rem",
               fontWeight: 700,
               whiteSpace: "nowrap",
             }}
@@ -164,8 +135,8 @@ export function TelemetryBar({ metrics }: { metrics: TelemetrySnapshot }) {
             <span
               style={{
                 ...pillChipStyle,
-                color: isRefusal ? "var(--status-warning)" : "var(--text-strong)",
-                borderColor: isRefusal ? "var(--status-warning-border)" : "var(--border-subtle)",
+                color: isRefusal ? "var(--status-warning-fg)" : "var(--ink-strong)",
+                borderColor: isRefusal ? "var(--status-warning-border)" : "var(--border-default)",
                 background: isRefusal ? "var(--status-warning-bg)" : pillChipStyle.background,
                 fontWeight: 700,
               }}
@@ -180,16 +151,15 @@ export function TelemetryBar({ metrics }: { metrics: TelemetrySnapshot }) {
           className="font-mono svara-metrics-toggle"
           style={{
             flexShrink: 0,
-            minHeight: "32px",
+            minHeight: "36px",
             marginLeft: "auto",
-            background: "var(--ice-mint)",
+            background: "var(--surface-tint)",
             border: "1px solid var(--border-strong)",
-            color: "var(--emerald-deep)",
-            fontSize: "0.68rem",
+            color: "var(--ink-strong)",
+            fontSize: "0.75rem",
             fontWeight: 700,
-            letterSpacing: "0.05em",
-            padding: "0.28rem 0.82rem",
-            borderRadius: "9999px",
+            padding: "0.28rem 0.85rem",
+            borderRadius: "var(--radius-md)",
             cursor: "pointer",
             whiteSpace: "nowrap",
           }}
@@ -203,17 +173,21 @@ export function TelemetryBar({ metrics }: { metrics: TelemetrySnapshot }) {
           className="font-mono"
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 118px), 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 140px), 1fr))",
             gap: "0.65rem",
             marginTop: "0.75rem",
             paddingTop: "0.75rem",
-            borderTop: "1px solid var(--border-subtle)",
+            borderTop: "1px solid var(--border-default)",
           }}
         >
           {bentoCards.map(card => (
-            <div key={card.label} className="svara-bento-well" style={bentoTileStyle}>
-              <div style={bentoLabelStyle}>{card.label}</div>
-              <div style={bentoValueStyle}>{card.value}</div>
+            <div key={card.label} className="svara-bento-well" style={{ padding: "0.7rem 0.85rem" }}>
+              <div style={{ color: "var(--ink-muted)", fontSize: "0.75rem", fontWeight: 700 }}>
+                {card.label}
+              </div>
+              <div style={{ color: "var(--ink-strong)", fontSize: "0.85rem", fontWeight: 700, marginTop: "0.2rem", overflowWrap: "anywhere" }}>
+                {card.value}
+              </div>
             </div>
           ))}
         </div>

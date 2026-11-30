@@ -1,103 +1,172 @@
-import { Fragment } from "react";
-import { LiquidGlassDefs } from "./LiquidGlassDefs";
+import { useEffect, useState } from "react";
+import {
+  IconActivity,
+  IconAlert,
+  IconDesk,
+  IconLayers,
+  IconMenu,
+  IconMessage,
+  IconMic,
+  IconMoon,
+  IconSliders,
+  IconSun,
+  IconWave,
+} from "./Icons";
+
+function readInitialTheme(): "light" | "dark" {
+  try {
+    const saved = localStorage.getItem("svara.theme");
+    if (saved === "dark" || saved === "light") return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return "light";
+}
 
 export function Navigation({ activeRoute }: { activeRoute: string }) {
-  const routes = [
-    { path: "/patient", label: "Communicate", mobileLabel: "Talk", icon: "◎" },
-    { path: "/phrases", label: "Phrases", mobileLabel: "Phrases", icon: "▤" },
-    { path: "/decks", label: "Decks", mobileLabel: "Decks", icon: "◫" },
-    { path: "/voice", label: "My Voice", mobileLabel: "Voice", icon: "◌" },
-    { path: "/profile", label: "Profile", mobileLabel: "Profile", icon: "◈" },
-    { path: "/desk", label: "Clinic Desk", mobileLabel: "Desk", icon: "▢" },
-    { path: "/lab", label: "Test Lab", mobileLabel: "Lab", icon: "◇" },
+  const [theme, setTheme] = useState<"light" | "dark">(readInitialTheme);
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem("svara.theme", theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
+
+  const primaryRoutes = [
+    { path: "/patient", label: "Communicate", mobileLabel: "Talk", Icon: IconMic },
+    { path: "/phrases", label: "Phrases", mobileLabel: "Phrases", Icon: IconMessage },
+    { path: "/decks", label: "Decks", mobileLabel: "Decks", Icon: IconLayers },
+    { path: "/voice", label: "My Voice", mobileLabel: "Voice", Icon: IconWave },
   ];
 
+  const secondaryRoutes = [
+    { path: "/profile", label: "Profile", Icon: IconSliders },
+    { path: "/desk", label: "Clinic Desk", Icon: IconDesk },
+    { path: "/lab", label: "Test Lab", Icon: IconActivity },
+  ];
+
+  const allDesktopRoutes = [...primaryRoutes, ...secondaryRoutes];
   const sosActive = activeRoute === "/sos";
+
+  const isRouteActive = (path: string) =>
+    activeRoute === path || (path === "/patient" && (activeRoute === "/" || activeRoute === ""));
 
   return (
     <>
-      <header className="svara-top-nav">
-        <LiquidGlassDefs />
-        <div className="svara-nav-shell">
-          <a href="/" className="svara-brand-emblem" aria-label="SvaraBridge Home">
-            <span className="svara-brand-marks" aria-hidden="true">
-              <span className="svara-mark-square" />
-              <span className="svara-mark-circle" />
+      <header className="svara-top-nav-bar">
+        <div className="svara-nav-inner">
+          <a href="/patient" className="svara-brand" aria-label="SvaraBridge Home">
+            <span className="svara-brand-mark" aria-hidden="true">
+              <IconWave size={20} />
             </span>
-            <span className="svara-brand-stack">
+            <span className="svara-brand-text">
               <span className="svara-brand-name">SVARA</span>
               <span className="svara-brand-sub">BRIDGE</span>
             </span>
           </a>
 
-          <div className="svara-nav-cluster">
-            <nav className="svara-nav-desktop svara-connected-capsule" aria-label="Main Navigation">
-              {routes.map((r, index) => {
-                const isActive =
-                  activeRoute === r.path;
-                return (
-                  <Fragment key={r.path}>
-                    {index > 0 && <span className="svara-capsule-bridge" aria-hidden="true" />}
-                    <a
-                      href={r.path}
-                      data-scan
-                      className={`svara-capsule-link ${isActive ? "active" : ""}`}
-                      aria-current={isActive ? "page" : undefined}
-                    >
-                      <span className="svara-dock-icon" aria-hidden="true">
-                        {r.icon}
-                      </span>
-                      <span>{r.label}</span>
-                    </a>
-                  </Fragment>
-                );
-              })}
-            </nav>
+          <nav className="svara-desktop-nav" aria-label="Main Navigation">
+            {allDesktopRoutes.map(r => {
+              const active = isRouteActive(r.path);
+              const Icon = r.Icon;
+              return (
+                <a
+                  key={r.path}
+                  href={r.path}
+                  data-scan
+                  className={`svara-nav-link ${active ? "active" : ""}`}
+                  aria-current={active ? "page" : undefined}
+                >
+                  <Icon size={17} />
+                  <span>{r.label}</span>
+                </a>
+              );
+            })}
+          </nav>
+
+          <div className="svara-nav-actions">
+            <button
+              type="button"
+              className="svara-theme-btn"
+              aria-pressed={theme === "dark"}
+              onClick={() => setTheme(t => (t === "dark" ? "light" : "dark"))}
+            >
+              {theme === "dark" ? <IconSun size={16} /> : <IconMoon size={16} />}
+              <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
+            </button>
+
+            <button
+              type="button"
+              className="svara-mobile-more-btn"
+              aria-expanded={moreOpen}
+              aria-controls="mobile-more-menu"
+              onClick={() => setMoreOpen(open => !open)}
+            >
+              <IconMenu size={16} />
+              <span>More</span>
+            </button>
 
             <a
               href="/sos"
               data-scan
-              className={`svara-coral-nav-cta ${sosActive ? "active" : ""}`}
+              className={`svara-sos-nav-cta svara-desktop-only ${sosActive ? "active" : ""}`}
               aria-current={sosActive ? "page" : undefined}
             >
-              <span className="svara-kicker-dot" aria-hidden="true" />
+              <IconAlert size={16} />
               <span>SOS</span>
             </a>
           </div>
         </div>
+
+        <div id="mobile-more-menu" className="svara-mobile-more-panel" hidden={!moreOpen}>
+          <div className="svara-mobile-more-grid" role="navigation" aria-label="Secondary Clinical Routes">
+            {secondaryRoutes.map(r => {
+              const active = isRouteActive(r.path);
+              const Icon = r.Icon;
+              return (
+                <a
+                  key={r.path}
+                  href={r.path}
+                  data-scan
+                  className={`svara-nav-link ${active ? "active" : ""}`}
+                  aria-current={active ? "page" : undefined}
+                >
+                  <Icon size={17} />
+                  <span>{r.label}</span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
       </header>
 
-      <nav className="svara-mobile-nav svara-liquid-glass" aria-label="Mobile Navigation">
-        <div className="svara-mobile-bar">
-          {[
-            { path: "/patient", mobileLabel: "Talk", icon: "◎" },
-            { path: "/phrases", mobileLabel: "Phrases", icon: "▤" },
-            { path: "/decks", mobileLabel: "Decks", icon: "◫" },
-            { path: "/voice", mobileLabel: "Voice", icon: "◌" },
-            { path: "/sos", mobileLabel: "SOS", icon: "▲" },
-            { path: "/profile", mobileLabel: "Profile", icon: "◈" },
-            { path: "/desk", mobileLabel: "Desk", icon: "▢" },
-            { path: "/lab", mobileLabel: "Lab", icon: "◇" },
-          ].map(r => {
-            const isActive =
-              activeRoute === r.path;
-            const isSos = r.path === "/sos";
-            return (
-              <a
-                key={r.path}
-                href={r.path}
-                data-scan
-                className={`svara-mobile-tab ${isActive ? "active" : ""} ${isSos ? "is-sos" : ""}`.trim()}
-                aria-current={isActive ? "page" : undefined}
-              >
-                <span className="svara-tab-icon" aria-hidden="true">
-                  {r.icon}
-                </span>
-                <span className="svara-tab-label">{r.mobileLabel}</span>
-              </a>
-            );
-          })}
-        </div>
+      <nav className="svara-mobile-nav" aria-label="Mobile Navigation">
+        {[
+          ...primaryRoutes,
+          { path: "/sos", label: "SOS", mobileLabel: "SOS", Icon: IconAlert },
+        ].map(r => {
+          const active = isRouteActive(r.path);
+          const isSos = r.path === "/sos";
+          const Icon = r.Icon;
+          return (
+            <a
+              key={r.path}
+              href={r.path}
+              data-scan
+              className={`svara-mobile-tab ${active ? "active" : ""} ${isSos ? "is-sos" : ""}`.trim()}
+              aria-current={active ? "page" : undefined}
+            >
+              <span className="svara-tab-icon" aria-hidden="true">
+                <Icon size={18} />
+              </span>
+              <span className="svara-tab-label">{r.mobileLabel}</span>
+            </a>
+          );
+        })}
       </nav>
     </>
   );
