@@ -29,8 +29,8 @@ export function VoiceVisual({
 
   const buttonAriaLabel =
     phase === "recording"
-      ? "Voice stage: Listening, activate to finish recording"
-      : "Voice stage: Activate to start speaking";
+      ? "Voice stage: Listening, activate to complete capture"
+      : "Voice stage: Activate to capture speech turn";
 
   return (
     <div className="svara-visual-container">

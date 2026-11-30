@@ -83,7 +83,7 @@ def run() -> None:
         page.get_by_role("button", name="Cancel draft").click()
 
         # Guided Tour Language Label check (not raw "Hi")
-        page.get_by_role("button", name="✧ Guided Tour").click()
+        page.get_by_role("button", name="Guided Tour").click()
         for _ in range(4):
             page.locator("[role='dialog'] button.primary").click()
         expect(page.get_by_text("Hindi (हिंदी)")).to_be_visible()

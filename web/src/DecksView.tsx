@@ -110,18 +110,14 @@ export const DecksView: React.FC = () => {
         <div className="svara-page-header">
           <div>
             <div className="svara-kicker-row">
-              <span className="svara-kicker-dot" aria-hidden="true" />
               <span className="font-mono svara-kicker-label">DAILY INDEPENDENCE DECKS</span>
             </div>
-            <h1>
-              <ShinyText>Situation Decks</ShinyText>
-            </h1>
+            <h1>Situation Decks</h1>
             <p style={{ margin: 0, maxWidth: "40rem" }}>
               Two-tap symptom communication and everyday Hindi phrases for home, transit, pharmacy, and caregiver support.
             </p>
           </div>
-          <a href="/sos" className="svara-coral-nav-cta" data-scan>
-            <span className="svara-kicker-dot" aria-hidden="true" />
+          <a href="/sos" className="svara-sos-nav-cta" data-scan>
             <span>Open Nightstand SOS</span>
           </a>
         </div>
@@ -155,10 +151,9 @@ export const DecksView: React.FC = () => {
         </div>
 
         {(activeTab === "All" || activeTab === "Pain") && (
-          <SpotlightCard as="section" className="svara-mint-band" bracket shineBorder>
+          <SpotlightCard as="section" className="svara-mint-band">
             <div className="svara-kicker-row">
-              <span className="svara-kicker-dot" aria-hidden="true" />
-              <span className="font-mono svara-kicker-label" style={{ color: "var(--emerald-deep)" }}>
+              <span className="font-mono svara-kicker-label">
                 2-TAP SYMPTOM COMPOSER
               </span>
             </div>

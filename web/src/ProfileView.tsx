@@ -111,12 +111,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <div className="svara-page-header">
           <div>
             <div className="svara-kicker-row">
-              <span className="svara-kicker-dot" aria-hidden="true" />
               <span className="font-mono svara-kicker-label">ADAPTIVE SETTINGS &amp; IDENTITY</span>
             </div>
-            <h1>
-              <ShinyText>Communication Profile</ShinyText>
-            </h1>
+            <h1>Communication Profile</h1>
             <p style={{ margin: 0, maxWidth: "40rem" }}>
               Your speech cadence tolerance, reversible phonetic alias lexicon, personalized vocabulary, and privacy guarantees.
             </p>
@@ -127,7 +124,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             onClick={() => (onOpenOnboarding ? onOpenOnboarding() : setShowOnboarding(true))}
             className="svara-dot-pill-btn"
           >
-            <span className="svara-dot-matrix" aria-hidden="true"><span /><span /><span /><span /></span>
             <span>Re-run guided tour</span>
           </button>
         </div>

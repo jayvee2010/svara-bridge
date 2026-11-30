@@ -114,7 +114,6 @@ export function Calibration({ onApply, onExit }: { onApply: (wait: number) => vo
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.5rem" }}>
         <div>
           <div className="svara-kicker-row">
-            <span className="svara-kicker-dot" aria-hidden="true" />
             <span className="font-mono svara-kicker-label">CADENCE CALIBRATION</span>
           </div>
           <h2 style={{ margin: 0 }}>Find my pause time</h2>

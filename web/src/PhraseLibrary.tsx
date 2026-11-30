@@ -102,12 +102,9 @@ export const PhraseLibrary: React.FC<PhraseLibraryProps> = ({
       <div className="svara-page-header">
         <div>
           <div className="svara-kicker-row">
-            <span className="svara-kicker-dot" aria-hidden="true" />
             <span className="font-mono svara-kicker-label">QUICK COMMUNICATION LIBRARY</span>
           </div>
-          <h1>
-            <ShinyText>Saved Phrases</ShinyText>
-          </h1>
+          <h1>Saved Phrases</h1>
           <p style={{ margin: 0, maxWidth: "38rem" }}>
             Tap any phrase to speak it aloud through the playback gate, insert into Private Review, or select with a single switch.
           </p>

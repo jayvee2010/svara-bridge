@@ -179,45 +179,24 @@ export function VoiceStudio() {
     <>
       <Navigation activeRoute="/voice" />
       <main>
-        {/* Polpharma Deep Emerald Studio Showcase Banner */}
+        {/* Clinical Emerald Voice Studio Header */}
         <section className="svara-hero-emerald" style={{ textAlign: "center" }}>
-          <div className="svara-hero-orb-a" aria-hidden="true" />
-          <div className="svara-hero-orb-b" aria-hidden="true" />
-          <div style={{ position: "relative", zIndex: 2 }}>
+          <div>
             <div className="svara-kicker-row" style={{ justifyContent: "center" }}>
-              <span className="svara-kicker-dot" aria-hidden="true" />
-              <span className="font-mono svara-kicker-label" style={{ color: "var(--ice-mint)" }}>
+              <span className="font-mono svara-kicker-label">
                 YOUR VOICE · YOUR IDENTITY
               </span>
             </div>
-            <h1 style={{ color: "#FFFFFF" }}><ShinyText>{scene?.name ?? "My voice"}</ShinyText></h1>
-            <p role="status" style={{ color: "var(--ice-mint)", margin: "0 auto", maxWidth: "34rem" }}>
+            <h1 style={{ color: "var(--ink-on-hero)" }}>{scene?.name ?? "My voice"}</h1>
+            <p role="status" style={{ color: "var(--ink-on-hero-muted)", margin: "0 auto", maxWidth: "34rem" }}>
               {busy || notice || scene?.goal || "Consented Chatterbox neural voice laboratory & private preview studio."}
             </p>
             {status && !scene && (
               <div style={{ marginTop: "0.95rem" }}>
                 <span
-                  className="font-mono"
-                  style={{
-                    fontSize: "0.72rem",
-                    padding: "0.35rem 0.9rem",
-                    borderRadius: "9999px",
-                    fontWeight: 700,
-                    letterSpacing: "0.08em",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "0.45rem",
-                    background: status.model === "installed" ? "rgba(255, 255, 255, 0.14)" : "rgba(242, 92, 84, 0.22)",
-                    color: "#FFFFFF",
-                    border: "1px solid rgba(255, 255, 255, 0.34)",
-                  }}
+                  className={`svara-badge font-mono ${status.model === "installed" ? "svara-badge-mint" : "svara-badge-sos"}`}
                 >
-                  <span className="svara-kicker-dot" style={{ background: status.model === "installed" ? "#16ABA9" : "#F25C54" }} />
-                  <DecryptedText
-                    text={status.model === "installed" ? "CHATTERBOX NEURAL READY" : "MODEL UNAVAILABLE"}
-                    speed={30}
-                    maxIterations={5}
-                  />
+                  {status.model === "installed" ? "CHATTERBOX NEURAL READY" : "MODEL UNAVAILABLE"}
                 </span>
               </div>
             )}
@@ -243,25 +222,29 @@ export function VoiceStudio() {
         )}
 
         {!token && !scene ? (
-          <SpotlightCard as="section" bracket shineBorder bento style={{ textAlign: "left" }}>
+          <SpotlightCard as="section" style={{ textAlign: "left" }}>
             <div className="svara-kicker-row">
-              <span className="svara-kicker-dot" aria-hidden="true" />
               <span className="font-mono svara-kicker-label">CONSENTED VOICE CONDITIONING</span>
             </div>
             <h2>Create a voice profile</h2>
-            <p style={{ color: "var(--text-secondary)", fontSize: "0.92rem", lineHeight: 1.6 }}>
+            <p style={{ color: "var(--ink-secondary)", fontSize: "0.92rem", lineHeight: 1.6 }}>
               Choose one to three clear recordings of yourself from before your speech changed. The app samples up to 15 seconds total across the beginnings of your clips.
             </p>
 
             <div style={{ display: "grid", gap: "1.15rem", margin: "1.15rem 0" }}>
-              <label>
-                Reference recordings
+              <label className="svara-dropzone">
+                <IconUpload size={22} />
+                <span className="svara-dropzone-title">Reference recordings</span>
+                <span className="svara-dropzone-sub">
+                  Select 1 to 3 WAV, MP3, or M4A clips (up to 15 seconds sampled)
+                </span>
                 <input
                   type="file"
                   accept="audio/*"
                   multiple
                   disabled={locked}
                   onChange={e => setFiles(Array.from(e.target.files ?? []))}
+                  className="sr-only"
                 />
               </label>
 
@@ -291,40 +274,33 @@ export function VoiceStudio() {
               The server discards the uploaded recording after processing. This browser holds the access key. You can delete the profile here anytime.
             </p>
 
-            <Magnet>
-              <button
-                data-scan
-                className="primary"
-                disabled={locked || !consent || files.length < 1 || files.length > 3 || status?.model !== "installed"}
-                onClick={() => void work("Learning your voice…", enroll)}
-              >
-                Create my voice
-              </button>
-            </Magnet>
+            <button
+              data-scan
+              className="primary"
+              disabled={locked || !consent || files.length < 1 || files.length > 3 || status?.model !== "installed"}
+              onClick={() => void work("Learning your voice…", enroll)}
+            >
+              Create my voice
+            </button>
           </SpotlightCard>
         ) : (
           <>
-            {/* Polpharma Optical Cutout Glass Aperture around Neural Voice Signature */}
-            {!scene && <div className="svara-glass-aperture">
-              <div className="svara-aperture-ring">
-                <div className="svara-aperture-lens">
-                  <div style={{ position: "absolute", inset: -16, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <CircularText
-                      text=" • VERIFIED VOICE • 24KHZ MONO • "
-                      radius={74}
-                      spinDuration={24}
-                      onHover="speedUp"
-                    />
-                  </div>
-                  <div className="svara-aperture-core">
-                    <span>◎</span>
+            {!scene && (
+              <div className="svara-mint-band" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.75rem" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                  <span className="svara-brand-mark" aria-hidden="true">
+                    <IconWave size={20} />
+                  </span>
+                  <div>
+                    <strong style={{ display: "block", color: "var(--ink-strong)" }}>Personal Voice Identity Enrolled</strong>
+                    <span className="font-mono" style={{ fontSize: "0.75rem", color: "var(--ink-secondary)" }}>
+                      VERIFIED VOICE · 24KHZ MONO
+                    </span>
                   </div>
                 </div>
+                <span className="svara-badge svara-badge-mint font-mono">ACTIVE</span>
               </div>
-              <span className="font-mono" style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--emerald-deep)", letterSpacing: "0.1em" }}>
-                <DecryptedText text="NEURAL VOICE SIGNATURE ACTIVE" speed={25} maxIterations={5} />
-              </span>
-            </div>}
+            )}
 
             {/* Compose Deck */}
             {stage === "compose" && <SpotlightCard as="section" bracket bento>
@@ -367,46 +343,42 @@ export function VoiceStudio() {
 
                 <div className="actions" style={{ marginTop: "0.25rem" }}>
                   {recording ? (
-                    <Magnet>
-                      <button className="primary" data-scan onClick={() => void finish()}>
-                        Finish speaking
-                      </button>
-                    </Magnet>
+                    <button className="primary" data-scan onClick={() => void finish()}>
+                      Finish speaking
+                    </button>
                   ) : (
                     <button data-scan disabled={locked} onClick={() => void work("Opening microphone…", record)}>
                       Dictate in Hindi or Hinglish
                     </button>
                   )}
-                  <Magnet>
-                    <button
-                      data-scan
-                      className="primary"
-                      disabled={locked || !text.trim() || (!!token && status?.model !== "installed")}
-                      onClick={() => void work("Generating your speech…", async () => {
-                        invalidate();
-                        if (!token) {
-                          async function standardAudio() {
-                            room.current ??= await createRoom();
-                            return api(`/api/speech?room_id=${room.current.room_id}`, {method: "POST",
-                              headers: voiceHeaders(room.current.token), body: JSON.stringify({text: text.trim(), language})});
-                          }
-                          const response = await standardAudio().catch(error => {
-                            if (!(error instanceof ApiError) || error.code !== "room_missing") throw error;
-                            room.current = null;
-                            return standardAudio();
-                          });
-                          const blob = await response.blob();
-                          setClip({ id: crypto.randomUUID(), blob, url: URL.createObjectURL(blob) });
-                          return;
+                  <button
+                    data-scan
+                    className="primary"
+                    disabled={locked || !text.trim() || (!!token && status?.model !== "installed")}
+                    onClick={() => void work("Generating your speech…", async () => {
+                      invalidate();
+                      if (!token) {
+                        async function standardAudio() {
+                          room.current ??= await createRoom();
+                          return api(`/api/speech?room_id=${room.current.room_id}`, {method: "POST",
+                            headers: voiceHeaders(room.current.token), body: JSON.stringify({text: text.trim(), language})});
                         }
-                        const id = await renderVoice(token, text.trim(), language);
-                        const blob = await (await api(`/api/voice/renders/${id}`, { headers: voiceHeaders(token) })).blob();
-                        setClip({ id, blob, url: URL.createObjectURL(blob) });
-                      })}
-                    >
-                      Generate private preview
-                    </button>
-                  </Magnet>
+                        const response = await standardAudio().catch(error => {
+                          if (!(error instanceof ApiError) || error.code !== "room_missing") throw error;
+                          room.current = null;
+                          return standardAudio();
+                        });
+                        const blob = await response.blob();
+                        setClip({ id: crypto.randomUUID(), blob, url: URL.createObjectURL(blob) });
+                        return;
+                      }
+                      const id = await renderVoice(token, text.trim(), language);
+                      const blob = await (await api(`/api/voice/renders/${id}`, { headers: voiceHeaders(token) })).blob();
+                      setClip({ id, blob, url: URL.createObjectURL(blob) });
+                    })}
+                  >
+                    Generate private preview
+                  </button>
                 </div>
               </div>
             </SpotlightCard>}
@@ -459,19 +431,17 @@ export function VoiceStudio() {
                     setStage("compose");
                   }}>Stop speaking</button>}
                   {!approved && (
-                    <Magnet>
-                      <button
-                        data-scan
-                        className="primary"
-                        disabled={locked || !heard}
-                        onClick={() => void work("Approving…", async () => {
-                          if (token) await api(`/api/voice/renders/${clip.id}/approve`, { method: "POST", headers: voiceHeaders(token) });
-                          setApproved(true);
-                        })}
-                      >
-                        Approve this audio
-                      </button>
-                    </Magnet>
+                    <button
+                      data-scan
+                      className="primary"
+                      disabled={locked || !heard}
+                      onClick={() => void work("Approving…", async () => {
+                        if (token) await api(`/api/voice/renders/${clip.id}/approve`, { method: "POST", headers: voiceHeaders(token) });
+                        setApproved(true);
+                      })}
+                    >
+                      Approve this audio
+                    </button>
                   )}
                 </div>
 

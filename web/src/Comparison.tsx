@@ -70,9 +70,8 @@ export function Comparison({ asrReady }: { asrReady: boolean }) {
   }
 
   return (
-    <SpotlightCard as="section" bento bracket>
+    <SpotlightCard as="section">
       <div className="svara-kicker-row">
-        <span className="svara-kicker-dot" aria-hidden="true" />
         <span className="font-mono svara-kicker-label">SILERO VAD ENDPOINT BENCHMARK</span>
       </div>
       <h2>Compare one recording</h2>

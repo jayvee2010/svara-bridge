@@ -1769,10 +1769,9 @@ function Lab() {
         <div className="svara-page-header">
           <div>
             <div className="svara-kicker-row">
-              <span className="svara-kicker-dot" aria-hidden="true" />
               <span className="font-mono svara-kicker-label">SPEECH DIAGNOSTICS LABORATORY</span>
             </div>
-            <h1><ShinyText>Test the exchange</ShinyText></h1>
+            <h1>Test the exchange</h1>
             <p style={{ margin: 0, maxWidth: "40rem" }}>
               Inspect live ASR, TTS, LLM assist, and Silero VAD cutoff timings side by side.
             </p>
@@ -1790,25 +1789,27 @@ function Lab() {
             wsConnected: health.app === "ready",
           }}
         />
-        <SpotlightCard as="section" shineBorder bento bracket>
+        <SpotlightCard as="section">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", flexWrap: "wrap", marginBottom: "0.85rem" }}>
             <h2 style={{ margin: 0 }}>Speech &amp; AI services</h2>
-            <Magnet>
-              <button onClick={refresh} style={{ minHeight: "40px", padding: "0.45rem 0.95rem", fontSize: "0.86rem" }}>
-                Refresh status
-              </button>
-            </Magnet>
+            <button onClick={refresh} style={{ minHeight: "44px", padding: "0.45rem 0.95rem", fontSize: "0.86rem" }}>
+              Refresh status
+            </button>
           </div>
           {notice && <p role="alert">{notice}</p>}
           <div className="svara-bento-well" style={{ padding: "0.85rem" }}>
-            <dl style={{ margin: 0 }}>
-              {Object.entries(health).map(([name, state]) => (
-                <div key={name}>
-                  <dt>{name}</dt>
-                  <dd>{String(state)}</dd>
-                </div>
-              ))}
-            </dl>
+            {Object.keys(health).length === 0 ? (
+              <p role="status" style={{ margin: 0 }}>Checking service health…</p>
+            ) : (
+              <dl style={{ margin: 0 }}>
+                {Object.entries(health).map(([name, state]) => (
+                  <div key={name}>
+                    <dt>{name}</dt>
+                    <dd>{String(state === "" ? "configured" : state)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
         </SpotlightCard>
         <Comparison asrReady={health.asr === "ready"} />
@@ -1849,11 +1850,7 @@ function App() {
   else if (location.pathname === "/desk") content = <Desk />;
   else if (location.pathname === "/lab") content = <Lab />;
 
-  return (
-    <ClickSpark sparkColor="#16ABA9" sparkCount={8} duration={400}>
-      {content}
-    </ClickSpark>
-  );
+  return content;
 }
 
 createRoot(document.getElementById("root")!).render(<App />);

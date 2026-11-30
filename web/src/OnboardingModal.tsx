@@ -70,9 +70,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.4rem" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-            <span className="svara-kicker-dot" aria-hidden="true" />
-            <span className="font-mono" style={{ fontSize: "0.72rem", color: "var(--emerald-deep)", letterSpacing: "0.1em", fontWeight: 700 }}>
-              <DecryptedText text={`STEP 0${step} / 05`} speed={20} maxIterations={4} />
+            <span className="font-mono" style={{ fontSize: "0.75rem", color: "var(--accent-text)", letterSpacing: "0.1em", fontWeight: 700 }}>
+              STEP 0{step} / 05
             </span>
           </div>
           <button
