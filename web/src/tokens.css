@@ -1,0 +1,258 @@
+/* ==========================================================================
+   SVARABRIDGE DESIGN TOKENS — CALM CLINICAL EDITORIAL SYSTEM
+   Source of truth: web/style-guide.html -> web/src/tokens.css
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces & Architectural Hairlines (Light: Warm Porcelain & Clinical Emerald) */
+  --bg-canvas: #F5F8F8;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #EDF4F4;
+  --surface-tint: #DDF0EF;
+  --surface-hero: #004746;
+  --surface-hero-end: #005453;
+  --surface-footer: #004746;
+  --surface-overlay: rgba(3, 43, 42, 0.56);
+
+  --border-default: #C9DFDE;
+  --border-strong: #5B8886;      /* >= 3.35:1 on all 4 light surfaces */
+  --border-hero: #287574;
+
+  /* Typography Inks (Light — all >= 5.14:1 on canvas, card, subtle, and tint) */
+  --ink-strong: #032B2A;         /* 12.86:1 - 15.19:1 */
+  --ink-primary: #064443;        /*  9.28:1 - 10.96:1 */
+  --ink-secondary: #275655;      /*  6.98:1 -  8.24:1 */
+  --ink-muted: #3F6362;          /*  5.61:1 -  6.62:1 */
+  --ink-inverse: #FFFFFF;
+  --ink-on-hero: #FFFFFF;        /* 10.55:1 on #004746 */
+  --ink-on-hero-muted: #DDF0EF;  /*  8.94:1 on #004746 */
+
+  /* Clinical Accent Text vs. Non-Text Indicator */
+  --accent-text: #0B6E6B;        /*  5.14:1 -  6.07:1 (replaces raw #16ABA9 text) */
+  --accent-indicator: #16ABA9;   /* Strictly non-text indicators/waveform accents */
+
+  /* Interactive Actions */
+  --action-primary-bg: #005453;
+  --action-primary-hover: #003F3E;
+  --action-primary-fg: #FFFFFF;  /*  8.78:1 base / 11.79:1 hover */
+  --action-primary-border: #005453;
+
+  --action-secondary-bg: #FFFFFF;
+  --action-secondary-hover: #EDF4F4;
+  --action-secondary-fg: #005453;       /*  8.78:1 */
+  --action-secondary-border: #5B8886;   /*  3.95:1 on #FFFFFF */
+
+  --action-ghost-bg: transparent;
+  --action-ghost-hover: #EDF4F4;
+  --action-ghost-fg: #064443;           /*  9.84:1 - 10.96:1 */
+
+  --action-disabled-bg: #D8E4E4;
+  --action-disabled-fg: #4D6665;        /*  4.74:1 (>= 4.5:1) */
+  --action-disabled-border: #B5CACA;
+
+  /* Selection / Active Segmented / Chips */
+  --selection-bg: #005453;
+  --selection-fg: #FFFFFF;
+  --selection-soft-bg: #DDF0EF;
+  --selection-soft-fg: #032B2A;
+  --selection-soft-border: #005453;
+
+  /* Emergency SOS & Destructive ONLY (Strictly forbidden on routine CTAs) */
+  --sos-bg: #B91C1C;
+  --sos-hover: #991B1B;
+  --sos-fg: #FFFFFF;             /*  6.47:1 base /  8.31:1 hover */
+  --sos-surface: #FEF2F2;
+  --sos-text: #991B1B;           /*  7.60:1 on #FEF2F2,  8.31:1 on #FFFFFF */
+  --sos-border: #DC2626;         /*  4.41:1 on #FEF2F2,  4.83:1 on #FFFFFF */
+
+  /* Nightstand /sos Stage */
+  --sos-stage-bg: #042423;
+  --sos-stage-border: #2B6260;
+  --sos-stage-tile-bg: #0C3433;
+  --sos-stage-tile-urgent-bg: #3B1212;
+  --sos-stage-tile-urgent-border: #F87171;
+  --sos-stage-fg: #FFFFFF;
+  --sos-stage-muted: #C6ECEB;
+
+  /* Semantic Status Alerts */
+  --status-info-bg: #EFF6FF;
+  --status-info-fg: #1E40AF;     /*  8.01:1 */
+  --status-info-border: #0284C7;
+
+  --status-success-bg: #ECFDF5;
+  --status-success-fg: #065F46;  /*  7.29:1 */
+  --status-success-border: #059669;
+
+  --status-warning-bg: #FFFBEB;
+  --status-warning-fg: #92400E;  /*  6.84:1 */
+  --status-warning-border: #B45309;
+
+  --status-error-bg: #FEF2F2;
+  --status-error-fg: #991B1B;    /*  7.60:1 */
+  --status-error-border: #DC2626;
+
+  /* Switch-Scan (.scan) & Keyboard (:focus-visible) Dual-Ring Indicators */
+  --focus-ring: #B45309;         /*  4.25:1 - 5.02:1 on light surfaces */
+  --focus-ring-on-dark: #FBBF24; /*  6.32:1 - 9.81:1 on hero/footer/sos */
+  --focus-inner-gap: #FFFFFF;
+  --focus-outer-halo: rgba(180, 83, 9, 0.22);
+
+  /* Typography Scale */
+  --font-editorial: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-mono: 'Space Mono', 'Cascadia Mono', Consolas, 'Courier New', monospace;
+
+  --text-xs: 0.75rem;            /* 12px strict minimum */
+  --text-sm: 0.875rem;           /* 14px */
+  --text-base: 1rem;             /* 16px */
+  --text-lg: 1.125rem;           /* 18px */
+  --text-xl: 1.5rem;             /* 24px */
+  --text-2xl: clamp(1.85rem, 4vw, 2.75rem);
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.35;
+  --leading-normal: 1.55;
+  --leading-relaxed: 1.65;
+
+  /* Spacing Scale (4px / 0.25rem base unit) */
+  --space-1: 0.25rem;            /*  4px */
+  --space-2: 0.5rem;             /*  8px */
+  --space-3: 0.75rem;            /* 12px */
+  --space-4: 1rem;               /* 16px */
+  --space-5: 1.25rem;            /* 20px */
+  --space-6: 1.5rem;             /* 24px */
+  --space-8: 2rem;               /* 32px */
+  --space-10: 2.5rem;            /* 40px */
+  --space-12: 3rem;              /* 48px */
+  --space-16: 4rem;              /* 64px */
+
+  /* Radii Scale */
+  --radius-sm: 8px;              /* Small pills, checkboxes, inner badges */
+  --radius-md: 12px;             /* Inputs, selects, chips, buttons */
+  --radius-lg: 16px;             /* Cards, panels, dialogs */
+  --radius-pill: 9999px;         /* Compact single-line badges only */
+
+  /* Flat Architectural Borders & Single Elevated Shadow */
+  --border-width: 1px;
+  --shadow-none: none;
+  --shadow-elevated: 0 4px 16px rgba(0, 45, 44, 0.08);
+
+  /* Motion Tokens */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-medium: 250ms;
+
+  /* Legacy aliases mapped to new tokens for safe incremental adoption */
+  --emerald-deep: var(--action-primary-bg);
+  --emerald-abyss: var(--ink-strong);
+  --teal-cyan: var(--accent-indicator);
+  --ice-mint: var(--surface-tint);
+  --mist: var(--surface-subtle);
+  --porcelain: var(--surface-card);
+  --coral: var(--sos-bg);
+  --coral-hover: var(--sos-hover);
+  --surface-well: var(--surface-subtle);
+  --border-subtle: var(--border-default);
+  --text-strong: var(--ink-strong);
+  --text-primary: var(--ink-primary);
+  --text-secondary: var(--ink-secondary);
+  --text-muted: var(--ink-muted);
+  --status-success: var(--status-success-fg);
+  --status-warning: var(--status-warning-fg);
+  --status-error: var(--status-error-fg);
+}
+
+/* ==========================================================================
+   DARK THEME — LOW-GLARE NIGHTSTAND SLATE & TEAL ([data-theme="dark"])
+   ========================================================================== */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-canvas: #091717;
+  --surface-card: #0F2323;
+  --surface-subtle: #152E2E;
+  --surface-tint: #173A39;
+  --surface-hero: #0D2C2B;
+  --surface-hero-end: #123B39;
+  --surface-footer: #0B1D1D;
+  --surface-overlay: rgba(4, 14, 14, 0.76);
+
+  --border-default: #224645;
+  --border-strong: #559694;      /* >= 3.63:1 on all 4 dark surfaces */
+  --border-hero: #2E6462;
+
+  --ink-strong: #F2FAFA;         /* 11.66:1 - 17.30:1 */
+  --ink-primary: #DCF0EF;        /* 10.44:1 - 15.48:1 */
+  --ink-secondary: #A9CECD;      /*  7.29:1 - 10.81:1 */
+  --ink-muted: #8BB8B7;          /*  5.67:1 -  8.41:1 */
+  --ink-inverse: #032120;
+  --ink-on-hero: #F2FAFA;        /* 14.04:1 on #0D2C2B */
+  --ink-on-hero-muted: #A9CECD;  /*  8.78:1 on #0D2C2B */
+
+  --accent-text: #5EEAD4;        /*  8.35:1 - 12.38:1 */
+  --accent-indicator: #2DD4BF;
+
+  --action-primary-bg: #1BA8A6;
+  --action-primary-hover: #28BEB9;
+  --action-primary-fg: #032120;  /*  5.79:1 base /  7.37:1 hover */
+  --action-primary-border: #1BA8A6;
+
+  --action-secondary-bg: #152E2E;
+  --action-secondary-hover: #1C3D3D;
+  --action-secondary-fg: #DCF0EF;       /* 12.14:1 */
+  --action-secondary-border: #559694;   /*  4.22:1 on #152E2E */
+
+  --action-ghost-bg: transparent;
+  --action-ghost-hover: #152E2E;
+  --action-ghost-fg: #A9CECD;           /*  9.65:1 on #0F2323 */
+
+  --action-disabled-bg: #182C2C;
+  --action-disabled-fg: #8AA8A7;        /*  5.74:1 (>= 4.5:1) */
+  --action-disabled-border: #2B4B4B;
+
+  --selection-bg: #1BA8A6;
+  --selection-fg: #032120;
+  --selection-soft-bg: #173A39;
+  --selection-soft-fg: #F2FAFA;
+  --selection-soft-border: #2DD4BF;
+
+  --sos-bg: #B91C1C;
+  --sos-hover: #991B1B;
+  --sos-fg: #FFFFFF;             /*  6.47:1 base /  8.31:1 hover */
+  --sos-surface: #3B1212;
+  --sos-text: #FECACA;           /* 11.33:1 on #3B1212 */
+  --sos-border: #F87171;         /*  5.91:1 on #0F2323 */
+
+  --sos-stage-bg: #041616;
+  --sos-stage-border: #265453;
+  --sos-stage-tile-bg: #0B2525;
+  --sos-stage-tile-urgent-bg: #3B1212;
+  --sos-stage-tile-urgent-border: #F87171;
+  --sos-stage-fg: #F2FAFA;
+  --sos-stage-muted: #A9CECD;
+
+  --status-info-bg: #0F2942;
+  --status-info-fg: #BAE6FD;     /* 11.17:1 */
+  --status-info-border: #38BDF8;
+
+  --status-success-bg: #0B2E22;
+  --status-success-fg: #A7F3D0;  /* 11.47:1 */
+  --status-success-border: #34D399;
+
+  --status-warning-bg: #332108;
+  --status-warning-fg: #FDE68A;  /* 12.38:1 */
+  --status-warning-border: #F59E0B;
+
+  --status-error-bg: #3B1212;
+  --status-error-fg: #FECACA;    /* 11.33:1 */
+  --status-error-border: #F87171;
+
+  --focus-ring: #FBBF24;         /*  7.40:1 - 10.97:1 on dark surfaces */
+  --focus-ring-on-dark: #FBBF24;
+  --focus-inner-gap: #091717;
+  --focus-outer-halo: rgba(251, 191, 36, 0.28);
+
+  --shadow-elevated: 0 4px 20px rgba(0, 0, 0, 0.45);
+}

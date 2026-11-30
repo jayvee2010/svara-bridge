@@ -1,0 +1,2530 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>SvaraBridge — Calm Clinical Editorial Style Guide</title>
+  <style>
+    /* ==========================================================================
+       1. SVARABRIDGE DESIGN TOKENS — CALM CLINICAL EDITORIAL SYSTEM
+       Source of truth: web/style-guide.html -> web/src/tokens.css
+       ========================================================================== */
+
+    :root {
+      color-scheme: light;
+
+      /* Surfaces & Architectural Hairlines (Light: Warm Porcelain & Clinical Emerald) */
+      --bg-canvas: #F5F8F8;
+      --surface-card: #FFFFFF;
+      --surface-subtle: #EDF4F4;
+      --surface-tint: #DDF0EF;
+      --surface-hero: #004746;
+      --surface-hero-end: #005453;
+      --surface-footer: #004746;
+      --surface-overlay: rgba(3, 43, 42, 0.56);
+
+      --border-default: #C9DFDE;
+      --border-strong: #5B8886;      /* >= 3.35:1 on all 4 light surfaces */
+      --border-hero: #287574;
+
+      /* Typography Inks (Light — all >= 5.14:1 on canvas, card, subtle, and tint) */
+      --ink-strong: #032B2A;         /* 12.86:1 - 15.19:1 */
+      --ink-primary: #064443;        /*  9.28:1 - 10.96:1 */
+      --ink-secondary: #275655;      /*  6.98:1 -  8.24:1 */
+      --ink-muted: #3F6362;          /*  5.61:1 -  6.62:1 */
+      --ink-inverse: #FFFFFF;
+      --ink-on-hero: #FFFFFF;        /* 10.55:1 on #004746 */
+      --ink-on-hero-muted: #DDF0EF;  /*  8.94:1 on #004746 */
+
+      /* Clinical Accent Text vs. Non-Text Indicator */
+      --accent-text: #0B6E6B;        /*  5.14:1 -  6.07:1 (replaces raw #16ABA9 text) */
+      --accent-indicator: #16ABA9;   /* Strictly non-text indicators/waveform accents */
+
+      /* Interactive Actions */
+      --action-primary-bg: #005453;
+      --action-primary-hover: #003F3E;
+      --action-primary-fg: #FFFFFF;  /*  8.78:1 base / 11.79:1 hover */
+      --action-primary-border: #005453;
+
+      --action-secondary-bg: #FFFFFF;
+      --action-secondary-hover: #EDF4F4;
+      --action-secondary-fg: #005453;       /*  8.78:1 */
+      --action-secondary-border: #5B8886;   /*  3.95:1 on #FFFFFF */
+
+      --action-ghost-bg: transparent;
+      --action-ghost-hover: #EDF4F4;
+      --action-ghost-fg: #064443;           /*  9.84:1 - 10.96:1 */
+
+      --action-disabled-bg: #D8E4E4;
+      --action-disabled-fg: #4D6665;        /*  4.74:1 (>= 4.5:1) */
+      --action-disabled-border: #B5CACA;
+
+      /* Selection / Active Segmented / Chips */
+      --selection-bg: #005453;
+      --selection-fg: #FFFFFF;
+      --selection-soft-bg: #DDF0EF;
+      --selection-soft-fg: #032B2A;
+      --selection-soft-border: #005453;
+
+      /* Emergency SOS & Destructive ONLY (Strictly forbidden on routine CTAs) */
+      --sos-bg: #B91C1C;
+      --sos-hover: #991B1B;
+      --sos-fg: #FFFFFF;             /*  6.47:1 base /  8.31:1 hover */
+      --sos-surface: #FEF2F2;
+      --sos-text: #991B1B;           /*  7.60:1 on #FEF2F2,  8.31:1 on #FFFFFF */
+      --sos-border: #DC2626;         /*  4.41:1 on #FEF2F2,  4.83:1 on #FFFFFF */
+
+      /* Nightstand /sos Stage */
+      --sos-stage-bg: #042423;
+      --sos-stage-border: #2B6260;
+      --sos-stage-tile-bg: #0C3433;
+      --sos-stage-tile-urgent-bg: #3B1212;
+      --sos-stage-tile-urgent-border: #F87171;
+      --sos-stage-fg: #FFFFFF;
+      --sos-stage-muted: #C6ECEB;
+
+      /* Semantic Status Alerts */
+      --status-info-bg: #EFF6FF;
+      --status-info-fg: #1E40AF;     /*  8.01:1 */
+      --status-info-border: #0284C7; /*  3.76:1 on bg */
+
+      --status-success-bg: #ECFDF5;
+      --status-success-fg: #065F46;  /*  7.29:1 */
+      --status-success-border: #059669;
+
+      --status-warning-bg: #FFFBEB;
+      --status-warning-fg: #92400E;  /*  6.84:1 */
+      --status-warning-border: #B45309;
+
+      --status-error-bg: #FEF2F2;
+      --status-error-fg: #991B1B;    /*  7.60:1 */
+      --status-error-border: #DC2626;
+
+      /* Switch-Scan (.scan) & Keyboard (:focus-visible) Dual-Ring Indicators */
+      --focus-ring: #B45309;         /*  4.25:1 - 5.02:1 on light surfaces */
+      --focus-ring-on-dark: #FBBF24; /*  6.32:1 - 9.81:1 on hero/footer/sos */
+      --focus-inner-gap: #FFFFFF;
+      --focus-outer-halo: rgba(180, 83, 9, 0.22);
+
+      /* Typography Scale (Pure self-contained CSS stacks) */
+      --font-editorial: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-mono: 'Space Mono', 'Cascadia Mono', Consolas, 'Courier New', monospace;
+
+      --text-xs: 0.75rem;            /* 12px strict minimum */
+      --text-sm: 0.875rem;           /* 14px */
+      --text-base: 1rem;             /* 16px */
+      --text-lg: 1.125rem;           /* 18px */
+      --text-xl: 1.5rem;             /* 24px */
+      --text-2xl: clamp(1.85rem, 4vw, 2.75rem);
+
+      --leading-tight: 1.15;
+      --leading-snug: 1.35;
+      --leading-normal: 1.55;
+      --leading-relaxed: 1.65;
+
+      /* Spacing Scale (4px / 0.25rem base unit) */
+      --space-1: 0.25rem;            /*  4px */
+      --space-2: 0.5rem;             /*  8px */
+      --space-3: 0.75rem;            /* 12px */
+      --space-4: 1rem;               /* 16px */
+      --space-5: 1.25rem;            /* 20px */
+      --space-6: 1.5rem;             /* 24px */
+      --space-8: 2rem;               /* 32px */
+      --space-10: 2.5rem;            /* 40px */
+      --space-12: 3rem;              /* 48px */
+      --space-16: 4rem;              /* 64px */
+
+      /* Radii Scale */
+      --radius-sm: 8px;              /* Small pills, checkboxes, inner badges */
+      --radius-md: 12px;             /* Inputs, selects, chips, buttons */
+      --radius-lg: 16px;             /* Cards, panels, dialogs */
+      --radius-pill: 9999px;         /* Compact single-line badges only */
+
+      /* Flat Architectural Borders & Single Elevated Shadow */
+      --border-width: 1px;
+      --shadow-none: none;
+      --shadow-elevated: 0 4px 16px rgba(0, 45, 44, 0.08);
+
+      /* Motion Tokens */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --duration-fast: 150ms;
+      --duration-medium: 250ms;
+    }
+
+    /* ==========================================================================
+       DARK THEME — LOW-GLARE NIGHTSTAND SLATE & TEAL ([data-theme="dark"])
+       ========================================================================== */
+    [data-theme="dark"] {
+      color-scheme: dark;
+
+      --bg-canvas: #091717;
+      --surface-card: #0F2323;
+      --surface-subtle: #152E2E;
+      --surface-tint: #173A39;
+      --surface-hero: #0D2C2B;
+      --surface-hero-end: #123B39;
+      --surface-footer: #0B1D1D;
+      --surface-overlay: rgba(4, 14, 14, 0.76);
+
+      --border-default: #224645;
+      --border-strong: #559694;      /* >= 3.63:1 on all 4 dark surfaces */
+      --border-hero: #2E6462;
+
+      --ink-strong: #F2FAFA;         /* 11.66:1 - 17.30:1 */
+      --ink-primary: #DCF0EF;        /* 10.44:1 - 15.48:1 */
+      --ink-secondary: #A9CECD;      /*  7.29:1 - 10.81:1 */
+      --ink-muted: #8BB8B7;          /*  5.67:1 -  8.41:1 */
+      --ink-inverse: #032120;
+      --ink-on-hero: #F2FAFA;        /* 14.04:1 on #0D2C2B */
+      --ink-on-hero-muted: #A9CECD;  /*  8.78:1 on #0D2C2B */
+
+      --accent-text: #5EEAD4;        /*  8.35:1 - 12.38:1 */
+      --accent-indicator: #2DD4BF;
+
+      --action-primary-bg: #1BA8A6;
+      --action-primary-hover: #28BEB9;
+      --action-primary-fg: #032120;  /*  5.79:1 base /  7.37:1 hover */
+      --action-primary-border: #1BA8A6;
+
+      --action-secondary-bg: #152E2E;
+      --action-secondary-hover: #1C3D3D;
+      --action-secondary-fg: #DCF0EF;       /* 12.14:1 */
+      --action-secondary-border: #559694;   /*  4.22:1 on #152E2E */
+
+      --action-ghost-bg: transparent;
+      --action-ghost-hover: #152E2E;
+      --action-ghost-fg: #A9CECD;           /*  9.65:1 on #0F2323 */
+
+      --action-disabled-bg: #182C2C;
+      --action-disabled-fg: #8AA8A7;        /*  5.74:1 (>= 4.5:1) */
+      --action-disabled-border: #2B4B4B;
+
+      --selection-bg: #1BA8A6;
+      --selection-fg: #032120;
+      --selection-soft-bg: #173A39;
+      --selection-soft-fg: #F2FAFA;
+      --selection-soft-border: #2DD4BF;
+
+      --sos-bg: #B91C1C;
+      --sos-hover: #991B1B;
+      --sos-fg: #FFFFFF;             /*  6.47:1 base /  8.31:1 hover */
+      --sos-surface: #3B1212;
+      --sos-text: #FECACA;           /* 11.33:1 on #3B1212 */
+      --sos-border: #F87171;         /*  5.91:1 on #0F2323 */
+
+      --sos-stage-bg: #041616;
+      --sos-stage-border: #265453;
+      --sos-stage-tile-bg: #0B2525;
+      --sos-stage-tile-urgent-bg: #3B1212;
+      --sos-stage-tile-urgent-border: #F87171;
+      --sos-stage-fg: #F2FAFA;
+      --sos-stage-muted: #A9CECD;
+
+      --status-info-bg: #0F2942;
+      --status-info-fg: #BAE6FD;     /* 11.17:1 */
+      --status-info-border: #38BDF8;
+
+      --status-success-bg: #0B2E22;
+      --status-success-fg: #A7F3D0;  /* 11.47:1 */
+      --status-success-border: #34D399;
+
+      --status-warning-bg: #332108;
+      --status-warning-fg: #FDE68A;  /* 12.38:1 */
+      --status-warning-border: #F59E0B;
+
+      --status-error-bg: #3B1212;
+      --status-error-fg: #FECACA;    /* 11.33:1 */
+      --status-error-border: #F87171;
+
+      --focus-ring: #FBBF24;         /*  7.40:1 - 10.97:1 on dark surfaces */
+      --focus-ring-on-dark: #FBBF24;
+      --focus-inner-gap: #091717;
+      --focus-outer-halo: rgba(251, 191, 36, 0.28);
+
+      --shadow-elevated: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ==========================================================================
+       2. BASE, ACCESSIBILITY & FOCUS / SWITCH-SCAN RULES
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      line-height: var(--leading-normal);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .svara-skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      z-index: 200;
+      padding: var(--space-3) var(--space-4);
+      background: var(--action-primary-bg);
+      color: var(--action-primary-fg);
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .svara-skip-link:focus {
+      left: var(--space-4);
+      top: var(--space-4);
+    }
+
+    .font-editorial { font-family: var(--font-editorial); }
+    .font-mono, .svara-tabular-num, dl dd, .svara-sos-time {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    h1, h2, h3, h4 {
+      margin: 0;
+      color: var(--ink-strong);
+      line-height: var(--leading-tight);
+    }
+
+    p {
+      margin: 0;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+      background: var(--surface-subtle);
+      color: var(--ink-strong);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      padding: 0.1em 0.4em;
+    }
+
+    /* Distinct Dual-Ring Switch-Scan & Keyboard Focus Indicator (>= 3:1 everywhere) */
+    .scan,
+    :focus-visible {
+      outline: 3px solid var(--focus-ring) !important;
+      outline-offset: 2px !important;
+      box-shadow: 0 0 0 2px var(--focus-inner-gap), 0 0 0 6px var(--focus-outer-halo) !important;
+    }
+
+    .svara-hero-emerald .scan,
+    .svara-hero-emerald :focus-visible,
+    .svara-sos-stage .scan,
+    .svara-sos-stage :focus-visible,
+    .svara-footer .scan,
+    .svara-footer :focus-visible {
+      --focus-ring: var(--focus-ring-on-dark);
+      --focus-inner-gap: #003837;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ==========================================================================
+       3. LAYOUT SHELL & NAVIGATION
+       ========================================================================== */
+    .svara-top-nav-bar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--surface-card);
+      border-bottom: 1px solid var(--border-default);
+      box-shadow: var(--shadow-elevated);
+    }
+
+    .svara-nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-3) var(--space-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    @media (max-width: 420px) {
+      .svara-nav-inner {
+        padding: var(--space-2) var(--space-3);
+        gap: var(--space-2);
+        flex-wrap: wrap;
+      }
+      .svara-nav-actions {
+        gap: var(--space-1);
+      }
+      .svara-theme-btn,
+      .svara-mobile-more-btn {
+        padding: 0.4rem 0.55rem;
+        gap: 0.25rem;
+      }
+    }
+
+    .svara-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      text-decoration: none;
+      color: var(--ink-strong);
+      min-height: 44px;
+      padding: 0 var(--space-1);
+      border-radius: var(--radius-md);
+      flex-shrink: 0;
+    }
+
+    .svara-brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--action-primary-bg);
+      color: var(--action-primary-fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .svara-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .svara-brand-name {
+      font-weight: 800;
+      font-size: var(--text-base);
+      letter-spacing: 0.04em;
+      color: var(--ink-strong);
+    }
+
+    .svara-brand-sub {
+      font-size: var(--text-xs);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--accent-text);
+    }
+
+    .svara-desktop-nav {
+      display: none;
+      align-items: center;
+      gap: var(--space-1);
+      flex-wrap: wrap;
+    }
+
+    .svara-nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 44px;
+      padding: 0.45rem 0.7rem;
+      border-radius: var(--radius-md);
+      text-decoration: none;
+      color: var(--ink-secondary);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      transition: background var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+    }
+
+    .svara-nav-link:hover {
+      background: var(--surface-subtle);
+      color: var(--ink-strong);
+    }
+
+    .svara-nav-link[aria-current="page"] {
+      background: var(--selection-soft-bg);
+      color: var(--selection-soft-fg);
+      border-color: var(--selection-soft-border);
+      font-weight: 700;
+    }
+
+    .svara-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-shrink: 0;
+    }
+
+    .svara-sos-nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 44px;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-md);
+      background: var(--sos-bg);
+      color: var(--sos-fg);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      border: 1px solid var(--sos-bg);
+    }
+
+    .svara-sos-nav-cta:hover {
+      background: var(--sos-hover);
+      border-color: var(--sos-hover);
+    }
+
+    .svara-theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 44px;
+      padding: 0.45rem 0.75rem;
+      border-radius: var(--radius-md);
+      background: var(--action-secondary-bg);
+      color: var(--action-secondary-fg);
+      border: 1px solid var(--action-secondary-border);
+      font-family: inherit;
+      font-size: var(--text-xs);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .svara-theme-btn:hover {
+      background: var(--action-secondary-hover);
+    }
+
+    .svara-mobile-more-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-height: 44px;
+      padding: 0.45rem 0.7rem;
+      border-radius: var(--radius-md);
+      background: var(--action-secondary-bg);
+      color: var(--action-secondary-fg);
+      border: 1px solid var(--action-secondary-border);
+      font-family: inherit;
+      font-size: var(--text-xs);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .svara-mobile-more-panel {
+      position: relative;
+      background: var(--surface-card);
+      border-top: 1px solid var(--border-default);
+      padding: var(--space-3) var(--space-4);
+    }
+
+    .svara-mobile-more-panel[hidden] {
+      display: none;
+    }
+
+    .svara-mobile-more-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: var(--space-2);
+    }
+
+    @media (min-width: 1024px) {
+      .svara-desktop-nav {
+        display: flex;
+      }
+      .svara-mobile-more-btn,
+      .svara-mobile-more-panel {
+        display: none !important;
+      }
+    }
+
+    /* Desktop hides live fixed mobile dock; mobile (<768px) activates 5-tab dock */
+    .svara-mobile-nav {
+      display: none;
+    }
+
+    @media (max-width: 767px) {
+      .svara-desktop-only {
+        display: none !important;
+      }
+      .svara-mobile-nav {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        align-items: stretch;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 70;
+        background: var(--surface-card);
+        border-top: 1px solid var(--border-default);
+        box-shadow: var(--shadow-elevated);
+        padding: var(--space-1) var(--space-1) max(var(--space-1), env(safe-area-inset-bottom));
+        gap: 2px;
+      }
+      main {
+        padding-bottom: 6.5rem !important;
+      }
+    }
+
+    .svara-mobile-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 48px;
+      padding: 0.3rem 0.1rem;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      color: var(--ink-secondary);
+      border: 1px solid transparent;
+      background: transparent;
+    }
+
+    .svara-mobile-tab[aria-current="page"] {
+      background: var(--selection-soft-bg);
+      color: var(--selection-soft-fg);
+      border-color: var(--selection-soft-border);
+      font-weight: 700;
+    }
+
+    .svara-mobile-tab.is-sos {
+      color: var(--sos-text);
+      background: var(--sos-surface);
+      border-color: var(--sos-border);
+      font-weight: 700;
+    }
+
+    .svara-tab-label {
+      font-size: var(--text-xs);
+      line-height: 1.15;
+      font-weight: 600;
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+    }
+
+    /* ==========================================================================
+       4. MAIN WORKSPACE, CARDS, WELLS & SECTION RHYTHM
+       ========================================================================== */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-6) var(--space-4) var(--space-12);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+    }
+
+    @media (max-width: 480px) {
+      main {
+        padding: var(--space-4) var(--space-3) var(--space-12);
+        gap: var(--space-6);
+      }
+    }
+
+    .svara-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-none);
+      padding: var(--space-6);
+    }
+
+    @media (max-width: 480px) {
+      .svara-card {
+        padding: var(--space-4);
+      }
+    }
+
+    .svara-well {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+    }
+
+    .svara-mint-band {
+      background: var(--surface-tint);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      color: var(--ink-strong);
+    }
+
+    .svara-kicker {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-text);
+      margin-bottom: var(--space-2);
+    }
+
+    .svara-section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-5);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .svara-section-title {
+      font-family: var(--font-editorial);
+      font-size: clamp(1.65rem, 3vw, 2.25rem);
+      font-weight: 400;
+      color: var(--ink-strong);
+    }
+
+    .svara-section-sub {
+      color: var(--ink-secondary);
+      font-size: var(--text-sm);
+      max-width: 65ch;
+      margin-top: var(--space-2);
+    }
+
+    .svara-anchor-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-top: var(--space-4);
+    }
+
+    .svara-anchor-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0.45rem 0.9rem;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-default);
+      color: var(--ink-primary);
+      text-decoration: none;
+      font-size: var(--text-sm);
+      font-weight: 600;
+    }
+
+    .svara-anchor-link:hover {
+      background: var(--surface-tint);
+      border-color: var(--border-strong);
+    }
+
+    /* ==========================================================================
+       5. BUTTONS & INTERACTIVE CONTROLS
+       ========================================================================== */
+    .btn,
+    button.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 48px;
+      padding: 0.65rem 1.15rem;
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      line-height: 1.25;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+      text-align: center;
+    }
+
+    .btn-primary,
+    .btn.primary {
+      background: var(--action-primary-bg);
+      color: var(--action-primary-fg);
+      border-color: var(--action-primary-border);
+    }
+
+    .btn-primary:hover:not(:disabled),
+    .btn.primary:hover:not(:disabled) {
+      background: var(--action-primary-hover);
+      border-color: var(--action-primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--action-secondary-bg);
+      color: var(--action-secondary-fg);
+      border-color: var(--action-secondary-border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--action-secondary-hover);
+    }
+
+    .btn-ghost {
+      background: var(--action-ghost-bg);
+      color: var(--action-ghost-fg);
+      border-color: var(--border-default);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--action-ghost-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-on-dark {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--ink-on-hero);
+      border-color: var(--border-hero);
+    }
+
+    .btn-on-dark:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-sos,
+    .btn-danger {
+      background: var(--sos-bg);
+      color: var(--sos-fg);
+      border-color: var(--sos-bg);
+    }
+
+    .btn-sos:hover:not(:disabled),
+    .btn-danger:hover:not(:disabled) {
+      background: var(--sos-hover);
+      border-color: var(--sos-hover);
+    }
+
+    .btn:disabled {
+      background: var(--action-disabled-bg);
+      color: var(--action-disabled-fg);
+      border-color: var(--action-disabled-border);
+      cursor: not-allowed;
+    }
+
+    .svara-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       6. FORM CONTROLS & CUSTOM STYLED DROPZONE
+       ========================================================================== */
+    .svara-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: var(--space-4);
+    }
+
+    .svara-date-time-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+      gap: var(--space-3);
+    }
+
+    .svara-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .svara-label {
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--ink-strong);
+    }
+
+    .svara-help {
+      font-size: var(--text-xs);
+      color: var(--ink-muted);
+    }
+
+    .svara-input,
+    .svara-select,
+    .svara-textarea {
+      width: 100%;
+      min-height: 48px;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-card);
+      color: var(--ink-strong);
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      line-height: var(--leading-normal);
+    }
+
+    .svara-textarea {
+      min-height: 104px;
+      line-height: 1.6;
+      resize: vertical;
+    }
+
+    .svara-dropzone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: var(--space-2);
+      padding: var(--space-6) var(--space-4);
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      background: var(--surface-subtle);
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: background var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+    }
+
+    .svara-dropzone:hover,
+    .svara-dropzone.is-dragover {
+      background: var(--surface-tint);
+      border-color: var(--action-primary-bg);
+    }
+
+    .svara-dropzone:focus-within {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 2px var(--focus-inner-gap), 0 0 0 6px var(--focus-outer-halo);
+    }
+
+    .svara-dropzone-title {
+      font-weight: 700;
+      color: var(--ink-strong);
+      font-size: var(--text-base);
+    }
+
+    .svara-dropzone-sub {
+      font-size: var(--text-xs);
+      color: var(--ink-muted);
+    }
+
+    .svara-file-list {
+      margin-top: var(--space-2);
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      background: var(--surface-card);
+      border: 1px solid var(--border-default);
+      font-size: var(--text-sm);
+      color: var(--ink-primary);
+    }
+
+    /* ==========================================================================
+       7. ALERTS, BADGES, SEGMENTED TABS & TABLES
+       ========================================================================== */
+    .svara-alert {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      border: 1px solid;
+      font-size: var(--text-sm);
+    }
+
+    .svara-alert-info {
+      background: var(--status-info-bg);
+      color: var(--status-info-fg);
+      border-color: var(--status-info-border);
+    }
+
+    .svara-alert-success {
+      background: var(--status-success-bg);
+      color: var(--status-success-fg);
+      border-color: var(--status-success-border);
+    }
+
+    .svara-alert-warning {
+      background: var(--status-warning-bg);
+      color: var(--status-warning-fg);
+      border-color: var(--status-warning-border);
+    }
+
+    .svara-alert-error {
+      background: var(--status-error-bg);
+      color: var(--status-error-fg);
+      border-color: var(--status-error-border);
+    }
+
+    .svara-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: var(--radius-pill);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      border: 1px solid var(--border-default);
+      background: var(--surface-subtle);
+      color: var(--ink-strong);
+      white-space: nowrap;
+    }
+
+    .svara-badge-mint {
+      background: var(--surface-tint);
+      border-color: var(--border-strong);
+      color: var(--ink-strong);
+    }
+
+    .svara-badge-sos {
+      background: var(--sos-surface);
+      border-color: var(--sos-border);
+      color: var(--sos-text);
+    }
+
+    /* 320px-Safe Segmented Tabs: wraps cleanly, zero ellipsis/clipping */
+    .svara-segmented {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      padding: 0.35rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      max-width: 100%;
+    }
+
+    .svara-segmented-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.45rem 0.8rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .svara-segmented-tab:hover {
+      background: var(--surface-card);
+      color: var(--ink-strong);
+    }
+
+    .svara-segmented-tab[aria-pressed="true"] {
+      background: var(--selection-bg);
+      color: var(--selection-fg);
+      border-color: var(--selection-bg);
+    }
+
+    .svara-table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: var(--text-sm);
+    }
+
+    th, td {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--border-default);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-subtle);
+      color: var(--ink-strong);
+      font-weight: 700;
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ==========================================================================
+       8. TOKEN SWATCHES, ICON GRID & 320PX PREVIEW FRAME
+       ========================================================================== */
+    .svara-swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+      gap: var(--space-3);
+    }
+
+    .svara-swatch-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      padding: var(--space-3);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      background: var(--surface-card);
+    }
+
+    .svara-swatch-chip {
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+    }
+
+    .svara-icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 155px), 1fr));
+      gap: var(--space-3);
+    }
+
+    .svara-icon-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      padding: var(--space-3);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      color: var(--ink-strong);
+    }
+
+    .svara-icon-preview {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      color: var(--ink-strong);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: 700;
+    }
+
+    .svara-icon-meta {
+      font-size: var(--text-xs);
+      color: var(--ink-muted);
+    }
+
+    .svara-phone-preview-shell {
+      max-width: 320px;
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      background: var(--bg-canvas);
+      overflow: hidden;
+    }
+
+    .svara-phone-preview-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      background: var(--surface-card);
+      border-top: 1px solid var(--border-default);
+      padding: var(--space-1);
+      gap: 2px;
+    }
+
+    /* ==========================================================================
+       9. SAMPLE PRIMARY SECTION (/patient REAL COPY & STAGE)
+       ========================================================================== */
+    .svara-hero-emerald {
+      background-color: var(--surface-hero);
+      color: var(--ink-on-hero);
+      border: 1px solid var(--border-hero);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+    }
+
+    @media (max-width: 480px) {
+      .svara-hero-emerald {
+        padding: var(--space-4);
+      }
+    }
+
+    .svara-hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .svara-hero-kicker {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-on-hero-muted);
+    }
+
+    .svara-hero-title {
+      font-family: var(--font-editorial);
+      font-size: var(--text-2xl);
+      font-weight: 400;
+      color: var(--ink-on-hero);
+      margin-top: var(--space-1);
+    }
+
+    .svara-hero-status {
+      font-size: var(--text-sm);
+      color: var(--ink-on-hero-muted);
+      margin-top: var(--space-2);
+    }
+
+    .svara-hero-call-strip {
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    /* Calm Acoustic Speech Stage */
+    .svara-stage-layout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: var(--space-6);
+      align-items: center;
+    }
+
+    .svara-stage-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: var(--space-4);
+    }
+
+    button.svara-visual-stage {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background: var(--surface-tint);
+      color: var(--ink-strong);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      padding: var(--space-4);
+      cursor: pointer;
+      position: relative;
+      transition: background var(--duration-medium) var(--ease-out), border-color var(--duration-medium) var(--ease-out);
+    }
+
+    button.svara-visual-stage::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      pointer-events: none;
+    }
+
+    button.svara-visual-stage[data-phase="recording"] {
+      background: var(--action-primary-bg);
+      color: var(--action-primary-fg);
+      border-color: var(--action-primary-bg);
+    }
+
+    button.svara-visual-stage[data-phase="recording"]::before {
+      border-color: currentColor;
+      opacity: 0.45;
+    }
+
+    .svara-stage-phase {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .svara-stage-sub {
+      font-size: var(--text-xs);
+      font-weight: 600;
+    }
+
+    /* Quick Conversational Dock */
+    .svara-dock-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+      gap: var(--space-3);
+    }
+
+    .svara-dock-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-1);
+      min-height: 76px;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-default);
+      color: var(--ink-strong);
+      font-family: var(--font-sans);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .svara-dock-btn:hover {
+      background: var(--surface-tint);
+      border-color: var(--border-strong);
+    }
+
+    .svara-dock-top {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      color: var(--accent-text);
+    }
+
+    .dock-hi {
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--ink-strong);
+    }
+
+    .dock-en {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    /* Appointment Status & Private Review */
+    .appointment {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--surface-tint);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-strong);
+    }
+
+    .review {
+      background: var(--surface-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .svara-review-eyebrow {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--sos-text);
+    }
+
+    .sentence {
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-default);
+      color: var(--ink-strong);
+      font-size: var(--text-lg);
+      line-height: var(--leading-relaxed);
+      font-weight: 600;
+    }
+
+    .svara-pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+      gap: var(--space-3);
+    }
+
+    .svara-pipeline-step {
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-default);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    /* Architectural Footer */
+    .svara-footer {
+      background: var(--surface-footer);
+      color: var(--ink-on-hero);
+      border-top: 1px solid var(--border-hero);
+      padding: var(--space-10) var(--space-4);
+    }
+
+    .svara-footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    .svara-footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: var(--space-6);
+    }
+
+    .svara-footer-link {
+      color: var(--ink-on-hero-muted);
+      text-decoration: none;
+      font-size: var(--text-sm);
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+    }
+
+    .svara-footer-link:hover {
+      color: var(--ink-on-hero);
+      text-decoration: underline;
+    }
+
+    .svara-footer-meta {
+      border-top: 1px solid var(--border-hero);
+      padding-top: var(--space-4);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-3);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--ink-on-hero-muted);
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="svara-skip-link">Skip to main content</a>
+
+  <!-- ========================================================================
+       DESKTOP HEADER + MOBILE TOP HEADER ("More" MENU FOR 320px VIEWPORTS)
+       ======================================================================== -->
+  <header class="svara-top-nav-bar">
+    <div class="svara-nav-inner">
+      <a href="#patient-sample" class="svara-brand" aria-label="SvaraBridge Home">
+        <span class="svara-brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>
+          </svg>
+        </span>
+        <span class="svara-brand-text">
+          <span class="svara-brand-name">SVARA</span>
+          <span class="svara-brand-sub">BRIDGE</span>
+        </span>
+      </a>
+
+      <nav class="svara-desktop-nav" aria-label="Main Navigation">
+        <a href="#patient-sample" class="svara-nav-link" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span>Communicate</span>
+        </a>
+        <a href="#components" class="svara-nav-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Phrases</span>
+        </a>
+        <a href="#components" class="svara-nav-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span>Decks</span>
+        </a>
+        <a href="#components" class="svara-nav-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>
+          <span>My Voice</span>
+        </a>
+        <a href="#tokens" class="svara-nav-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <span>Profile</span>
+        </a>
+        <a href="#patient-sample" class="svara-nav-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>Clinic Desk</span>
+        </a>
+        <a href="#icons" class="svara-nav-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <span>Test Lab</span>
+        </a>
+      </nav>
+
+      <div class="svara-nav-actions">
+        <button type="button" class="svara-theme-btn" data-theme-toggle aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span data-theme-label>Dark Mode</span>
+        </button>
+
+        <button type="button" class="svara-mobile-more-btn" data-mobile-more-toggle aria-expanded="false" aria-controls="mobile-more-menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+          <span>More</span>
+        </button>
+
+        <a href="#sos-spec" class="svara-sos-nav-cta svara-desktop-only">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <span>SOS</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Mobile Secondary Routes Menu (Profile, Clinic Desk, Test Lab) -->
+    <div id="mobile-more-menu" class="svara-mobile-more-panel" hidden>
+      <div class="svara-mobile-more-grid" role="navigation" aria-label="Secondary Clinical Routes">
+        <a href="#tokens" class="svara-nav-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <span>Profile</span>
+        </a>
+        <a href="#patient-sample" class="svara-nav-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>Clinic Desk</span>
+        </a>
+        <a href="#icons" class="svara-nav-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <span>Test Lab</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ======================================================================
+         OVERVIEW HEADER
+         ====================================================================== -->
+    <section class="svara-card" aria-labelledby="sg-title">
+      <p class="svara-kicker">SVARABRIDGE DESIGN SYSTEM · SOURCE OF TRUTH (M1)</p>
+      <h1 id="sg-title" class="font-editorial" style="font-size: var(--text-2xl); font-weight: 400;">
+        Calm Clinical Editorial Style Guide
+      </h1>
+      <p class="svara-section-sub">
+        Tokenized light (Warm Porcelain &amp; Clinical Emerald) and dark (Low-Glare Nightstand Slate &amp; Teal) design specification for SvaraBridge. Self-contained for offline <code>file://</code> inspection, mathematically verified for WCAG 2.1 AA/AAA contrast, and stripped of decorative AI-template clichés.
+      </p>
+      <div class="svara-well" style="margin-top: var(--space-4); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3);">
+        <div>
+          <strong>Active Theme Status:</strong>
+          <span id="sg-theme-status" role="status">Light Mode — Warm Porcelain &amp; Clinical Emerald</span>
+        </div>
+        <div class="svara-btn-row">
+          <button type="button" class="btn btn-secondary" data-scan-demo-toggle aria-pressed="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            <span data-scan-btn-label>Demo Switch Scan (.scan)</span>
+          </button>
+          <button type="button" class="btn btn-ghost" data-scan-next hidden>
+            <span>Next Scan Target</span>
+          </button>
+        </div>
+      </div>
+      <nav class="svara-anchor-bar" aria-label="Style guide sections">
+        <a href="#tokens" class="svara-anchor-link">1. Tokens &amp; Contrast</a>
+        <a href="#icons" class="svara-anchor-link">2. SVG Icon Catalog</a>
+        <a href="#components" class="svara-anchor-link">3. Core Components</a>
+        <a href="#nav-spec" class="svara-anchor-link">4. Navigation &amp; 320px Dock</a>
+        <a href="#patient-sample" class="svara-anchor-link">5. Real /patient Sample</a>
+        <a href="#anti-cliche" class="svara-anchor-link">6. Anti-AI-Cliché Checklist</a>
+      </nav>
+    </section>
+
+    <!-- ======================================================================
+         1. TOKENS, CONTRAST MATRIX, TYPOGRAPHY, SPACING & RADII
+         ====================================================================== -->
+    <section id="tokens" class="svara-card" aria-labelledby="tokens-heading">
+      <div class="svara-section-head">
+        <div>
+          <p class="svara-kicker">SECTION 01 · FOUNDATION TOKENS</p>
+          <h2 id="tokens-heading" class="svara-section-title">Color Palette, WCAG 2.1 Contrast &amp; Scale</h2>
+          <p class="svara-section-sub">
+            Clinical Emerald (<code>#005453</code> / <code>#1BA8A6</code>) governs routine care actions; Crimson (<code>#B91C1C</code>) is strictly isolated to <code>/sos</code> and destructive confirmations. Never render raw <code>#16ABA9</code> as text on light surfaces (2.83:1 fail); use <code>--accent-text: #0B6E6B</code> (6.07:1 on card).
+          </p>
+        </div>
+      </div>
+
+      <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-3);">Key Semantic Swatches</h3>
+      <div class="svara-swatch-grid" style="margin-bottom: var(--space-6);">
+        <div class="svara-swatch-card">
+          <div class="svara-swatch-chip" style="background: var(--bg-canvas);" aria-hidden="true"></div>
+          <strong>--bg-canvas</strong>
+          <span class="svara-help">Light <code>#F5F8F8</code> · Dark <code>#091717</code></span>
+        </div>
+        <div class="svara-swatch-card">
+          <div class="svara-swatch-chip" style="background: var(--surface-card);" aria-hidden="true"></div>
+          <strong>--surface-card</strong>
+          <span class="svara-help">Light <code>#FFFFFF</code> · Dark <code>#0F2323</code></span>
+        </div>
+        <div class="svara-swatch-card">
+          <div class="svara-swatch-chip" style="background: var(--surface-tint);" aria-hidden="true"></div>
+          <strong>--surface-tint (Ice Mint)</strong>
+          <span class="svara-help">Light <code>#DDF0EF</code> · Dark <code>#173A39</code></span>
+        </div>
+        <div class="svara-swatch-card">
+          <div class="svara-swatch-chip" style="background: var(--action-primary-bg);" aria-hidden="true"></div>
+          <strong>--action-primary-bg</strong>
+          <span class="svara-help">Light <code>#005453</code> (8.78:1) · Dark <code>#1BA8A6</code> (5.79:1)</span>
+        </div>
+        <div class="svara-swatch-card">
+          <div class="svara-swatch-chip" style="background: var(--accent-text);" aria-hidden="true"></div>
+          <strong>--accent-text</strong>
+          <span class="svara-help">Light <code>#0B6E6B</code> (6.07:1) · Dark <code>#5EEAD4</code> (12.38:1)</span>
+        </div>
+        <div class="svara-swatch-card">
+          <div class="svara-swatch-chip" style="background: var(--sos-bg);" aria-hidden="true"></div>
+          <strong>--sos-bg (SOS &amp; Delete Only)</strong>
+          <span class="svara-help"><code>#B91C1C</code> / <code>#FFFFFF</code> (6.47:1)</span>
+        </div>
+        <div class="svara-swatch-card">
+          <div class="svara-swatch-chip" style="background: var(--action-disabled-bg);" aria-hidden="true"></div>
+          <strong>--action-disabled-bg / fg</strong>
+          <span class="svara-help">Light 4.74:1 · Dark 5.74:1</span>
+        </div>
+        <div class="svara-swatch-card">
+          <div class="svara-swatch-chip" style="background: var(--focus-ring);" aria-hidden="true"></div>
+          <strong>--focus-ring (Dual-Ring Scan)</strong>
+          <span class="svara-help">Light <code>#B45309</code> (5.02:1) · Dark <code>#FBBF24</code> (10.97:1)</span>
+        </div>
+      </div>
+
+      <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-3);">WCAG 2.1 Verified Contrast Matrix</h3>
+      <div class="svara-table-wrap" style="margin-bottom: var(--space-6);">
+        <table>
+          <thead>
+            <tr>
+              <th>Component / Pair</th>
+              <th>Light Mode Pair</th>
+              <th>Light Ratio</th>
+              <th>Dark Mode Pair</th>
+              <th>Dark Ratio</th>
+              <th>Rule</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Primary Clinical CTA</strong></td>
+              <td><code>#FFFFFF</code> on <code>#005453</code></td>
+              <td class="font-mono">8.78:1</td>
+              <td><code>#032120</code> on <code>#1BA8A6</code></td>
+              <td class="font-mono">5.79:1 (7.37:1 hover)</td>
+              <td>PASS (&gt;= 4.5:1)</td>
+            </tr>
+            <tr>
+              <td><strong>Emergency SOS / Destructive</strong></td>
+              <td><code>#FFFFFF</code> on <code>#B91C1C</code></td>
+              <td class="font-mono">6.47:1</td>
+              <td><code>#FFFFFF</code> on <code>#B91C1C</code></td>
+              <td class="font-mono">6.47:1 (8.31:1 hover)</td>
+              <td>SOS &amp; Delete ONLY</td>
+            </tr>
+            <tr>
+              <td><strong>Disabled Control</strong></td>
+              <td><code>#4D6665</code> on <code>#D8E4E4</code></td>
+              <td class="font-mono">4.74:1</td>
+              <td><code>#8AA8A7</code> on <code>#182C2C</code></td>
+              <td class="font-mono">5.74:1</td>
+              <td>PASS (no opacity wash)</td>
+            </tr>
+            <tr>
+              <td><strong>Teal Accent Text</strong></td>
+              <td><code>#0B6E6B</code> on <code>#FFFFFF</code></td>
+              <td class="font-mono">6.07:1 (5.14:1 tint)</td>
+              <td><code>#5EEAD4</code> on <code>#091717</code></td>
+              <td class="font-mono">12.38:1</td>
+              <td>Never raw <code>#16ABA9</code></td>
+            </tr>
+            <tr>
+              <td><strong>Primary / Muted Inks</strong></td>
+              <td><code>#064443</code> / <code>#3F6362</code></td>
+              <td class="font-mono">10.96:1 / 6.62:1</td>
+              <td><code>#DCF0EF</code> / <code>#8BB8B7</code></td>
+              <td class="font-mono">13.82:1 / 7.50:1</td>
+              <td>PASS across all 4 surfaces</td>
+            </tr>
+            <tr>
+              <td><strong>Focus / Switch-Scan Ring</strong></td>
+              <td><code>#B45309</code> + white gap</td>
+              <td class="font-mono">4.25:1 – 5.02:1</td>
+              <td><code>#FBBF24</code> + dark gap</td>
+              <td class="font-mono">7.40:1 – 10.97:1</td>
+              <td>PASS (&gt;= 3.0:1 UI)</td>
+            </tr>
+            <tr>
+              <td><strong>Error / Warning / Success</strong></td>
+              <td><code>#991B1B</code> / <code>#92400E</code> / <code>#065F46</code></td>
+              <td class="font-mono">7.60 / 6.84 / 7.29</td>
+              <td><code>#FECACA</code> / <code>#FDE68A</code> / <code>#A7F3D0</code></td>
+              <td class="font-mono">11.33 / 12.38 / 11.47</td>
+              <td><code>role="alert"</code> error only</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="svara-form-grid">
+        <div class="svara-well">
+          <p class="svara-kicker">TYPOGRAPHY SCALE</p>
+          <p class="font-editorial" style="font-size: 2rem; color: var(--ink-strong);">Instrument Serif Display (h1/h2)</p>
+          <p style="font-size: var(--text-base); margin-top: var(--space-2);">Plus Jakarta Sans UI Body — <code>16px</code> (<code>1rem</code>) base</p>
+          <p style="font-size: var(--text-sm); color: var(--ink-secondary); margin-top: var(--space-1);">Secondary &amp; Controls — <code>14px</code> (<code>0.875rem</code>)</p>
+          <p style="font-size: var(--text-xs); color: var(--ink-muted); margin-top: var(--space-1);">Strict Minimum Label Floor — <code>12px</code> (<code>0.75rem</code>, never 0.54rem)</p>
+          <p class="font-mono" style="font-size: var(--text-sm); margin-top: var(--space-2);">Space Mono Tabular: <code>312 ms · 3.0s · 17:00</code></p>
+        </div>
+
+        <div class="svara-well">
+          <p class="svara-kicker">SPACING, RADII &amp; FLAT ELEVATION</p>
+          <ul style="margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm);">
+            <li><strong>Spacing:</strong> <code>--space-1</code> (4px) through <code>--space-16</code> (64px)</li>
+            <li><strong>--radius-sm (8px):</strong> Checkboxes, compact inner chips</li>
+            <li><strong>--radius-md (12px):</strong> Buttons, inputs, selects (prevents tall capsule distortion)</li>
+            <li><strong>--radius-lg (16px):</strong> Flat <code>1px solid var(--border-default)</code> cards &amp; dialogs</li>
+            <li><strong>--radius-pill (9999px):</strong> Compact single-line status badges only</li>
+            <li><strong>Elevation:</strong> Zero multi-shadow card stacks; <code>--shadow-elevated</code> strictly on sticky nav &amp; modals.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         2. UNIFIED CRISP INLINE SVG ICON CATALOG (46 ICONS, 1.75px STROKE)
+         ====================================================================== -->
+    <section id="icons" class="svara-card" aria-labelledby="icons-heading">
+      <div class="svara-section-head">
+        <div>
+          <p class="svara-kicker">SECTION 02 · UNIFIED ICONOGRAPHY</p>
+          <h2 id="icons-heading" class="svara-section-title">1.75px Stroke Inline SVG Icon System (47 Icons)</h2>
+          <p class="svara-section-sub">
+            Replaces all geometric Unicode glyphs (<code>◎ ▤ ◫ ◌ ▲ ◈ ▢ ◇</code>), stars, emojis, and <code>✧</code> sparkles with a single <code>viewBox="0 0 24 24"</code>, <code>stroke-width="1.75"</code>, <code>currentColor</code> icon contract.
+          </p>
+        </div>
+      </div>
+
+      <div id="sg-icon-catalog" class="svara-icon-grid">
+        <!-- Populated declaratively in DOM below via inline template data or static markup; static HTML ensures instant zero-JS render -->
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>mic</span><span class="svara-icon-meta">Nav Talk · Speak</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>message-square</span><span class="svara-icon-meta">Nav Phrases · Draft</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>layers</span><span class="svara-icon-meta">Nav Decks</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>audio-lines</span><span class="svara-icon-meta">Nav Voice · Studio</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>alert-triangle</span><span class="svara-icon-meta">Nav SOS · Warning</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>sliders</span><span class="svara-icon-meta">Nav Profile · Prefs</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>monitor</span><span class="svara-icon-meta">Nav Clinic Desk</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>activity</span><span class="svara-icon-meta">Nav Test Lab</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>menu</span><span class="svara-icon-meta">Mobile More Menu</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>sun</span><span class="svara-icon-meta">Light Mode · Feel better</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>moon</span><span class="svara-icon-meta">Dark Mode Toggle</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>check</span><span class="svara-icon-meta">Quick Dock Yes</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>x</span><span class="svara-icon-meta">Quick Dock No · Close</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>clock</span><span class="svara-icon-meta">Quick Dock Wait · Time</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>heart</span><span class="svara-icon-meta">Quick Dock Thanks</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>repeat</span><span class="svara-icon-meta">Quick Dock Repeat</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>volume-2</span><span class="svara-icon-meta">Speak · Chime</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>volume-x</span><span class="svara-icon-meta">Stop Chime · Quiet</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>copy</span><span class="svara-icon-meta">Copy Phrase / Link</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>plus</span><span class="svara-icon-meta">Add Phrase / Alias</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>trash-2</span><span class="svara-icon-meta">Delete Profile / Phrase</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>star</span><span class="svara-icon-meta">Favorite Phrase</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>upload</span><span class="svara-icon-meta">Audio Dropzone</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>download</span><span class="svara-icon-meta">Download Audio</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>share-2</span><span class="svara-icon-meta">Share Voice Message</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>compass</span><span class="svara-icon-meta">Guided Tour (no ✧)</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg>file-check</span><span class="svara-icon-meta">AI Clarity Assist</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>shield-check</span><span class="svara-icon-meta">Private Review</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>info</span><span class="svara-icon-meta">Info Alert</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>check-circle</span><span class="svara-icon-meta">Success · Enrolled</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>alert-circle</span><span class="svara-icon-meta">Error Alert</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>refresh-cw</span><span class="svara-icon-meta">Refresh · Reconnect</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>arrow-right</span><span class="svara-icon-meta">Step · More Decks</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>droplet</span><span class="svara-icon-meta">Decks · Water</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>utensils</span><span class="svara-icon-meta">Decks · Food</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg>coffee</span><span class="svara-icon-meta">Decks · Ginger tea</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z"/></svg>door-open</span><span class="svara-icon-meta">Decks · Washroom</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>wind</span><span class="svara-icon-meta">Decks · Fan / AC</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>bed</span><span class="svara-icon-meta">Decks · Rest</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>car</span><span class="svara-icon-meta">Decks · Metro / Cab</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>credit-card</span><span class="svara-icon-meta">Decks · UPI / Pay</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>hand</span><span class="svara-icon-meta">Decks · Drive slowly</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>pill</span><span class="svara-icon-meta">Decks · Medicine</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 9.4 7.55 4.24"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg>package</span><span class="svara-icon-meta">Decks · Bags</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>phone</span><span class="svara-icon-meta">Decks · Call doctor</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>users</span><span class="svara-icon-meta">Decks · Sit close</span></div>
+        <div class="svara-icon-card"><span class="svara-icon-preview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>home</span><span class="svara-icon-meta">Decks · Family home</span></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. CORE INTERACTIVE COMPONENTS
+         ====================================================================== -->
+    <section id="components" class="svara-card" aria-labelledby="components-heading">
+      <div class="svara-section-head">
+        <div>
+          <p class="svara-kicker">SECTION 03 · INTERACTIVE COMPONENTS</p>
+          <h2 id="components-heading" class="svara-section-title">Buttons, Inputs, Dropzones, Cards, Alerts &amp; Segmented Tabs</h2>
+          <p class="svara-section-sub">
+            Every control enforces a minimum <code>48px</code> interactive target, <code>--radius-md (12px)</code> multi-line safe corners, explicit disabled tokens, and 320px wrap-safe segmented groups.
+          </p>
+        </div>
+      </div>
+
+      <!-- 3A. Buttons -->
+      <div style="display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-6);">
+        <h3 style="font-size: var(--text-lg);">Buttons — Clinical Actions vs. Emergency &amp; Destructive Only</h3>
+        <div class="svara-well">
+          <p class="svara-kicker">ROUTINE CLINICAL ACTIONS (EMERALD / SECONDARY / GHOST / DISABLED)</p>
+          <div class="svara-btn-row">
+            <button type="button" class="btn btn-primary" data-scan>Call my clinic</button>
+            <button type="button" class="btn btn-primary">Speak to Doctor / Family</button>
+            <button type="button" class="btn btn-secondary" data-scan>Try a sample call</button>
+            <button type="button" class="btn btn-ghost">Copy sentence</button>
+            <button type="button" class="btn btn-primary" disabled>Create my voice (Disabled)</button>
+          </div>
+        </div>
+
+        <div id="sos-spec" class="svara-alert svara-alert-error" style="flex-direction: column; gap: var(--space-3);">
+          <div>
+            <strong>EMERGENCY /SOS &amp; DESTRUCTIVE ONLY (STRICT SEMANTIC RULE):</strong>
+            Crimson (<code>#B91C1C</code>) is strictly forbidden on standard CTAs (<code>Call my clinic</code>, <code>+ Add phrase</code>, <code>Speak aloud</code>, <code>Compare sample recording</code>, symptom chips, <code>Find my pause time</code>). Reserve Crimson exclusively for bedside SOS alerts and permanent delete confirmations:
+          </div>
+          <div class="svara-btn-row">
+            <button type="button" class="btn btn-sos">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <span>RING CAREGIVER CHIME</span>
+            </button>
+            <button type="button" class="btn btn-danger">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+              <span>Delete my voice profile</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3B. Form Controls & Styled Dropzone -->
+      <div style="display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-6);">
+        <h3 style="font-size: var(--text-lg);">Form Controls, Date/Time Pickers &amp; Styled Audio Dropzone</h3>
+        <div class="svara-form-grid">
+          <div class="svara-field">
+            <label for="sg-search-input" class="svara-label">Search saved phrases</label>
+            <input id="sg-search-input" type="search" class="svara-input" placeholder="Search Hindi or English (e.g. डॉक्टर, water)…" />
+          </div>
+
+          <div class="svara-field">
+            <label for="sg-cadence-select" class="svara-label">Pause tolerance cadence</label>
+            <select id="sg-cadence-select" class="svara-select">
+              <option value="3000" selected>3.0 seconds — Calibrated default</option>
+              <option value="2000">2.0 seconds — Steady speech</option>
+              <option value="4500">4.5 seconds — Extended pause guard</option>
+            </select>
+          </div>
+
+          <div class="svara-field" style="grid-column: 1 / -1;">
+            <label for="sg-devanagari-textarea" class="svara-label">Message draft (Devanagari &amp; Hinglish)</label>
+            <textarea id="sg-devanagari-textarea" class="svara-textarea">नहीं, शुक्रवार, चार दिसंबर, शाम पाँच बजे मेरे लिए ठीक नहीं है। क्या सोमवार, तीस नवंबर, शाम चार बजे मिल सकता है?</textarea>
+            <span class="svara-help">Line height 1.6 preserves Devanagari matras without clipping ascenders or descenders.</span>
+          </div>
+
+          <div class="svara-field">
+            <span class="svara-label">Clinic counteroffer slot (320px-safe grid)</span>
+            <div class="svara-date-time-grid">
+              <div class="svara-field">
+                <label for="sg-date" class="svara-help">Preferred date</label>
+                <input id="sg-date" type="date" class="svara-input" value="2026-11-30" />
+              </div>
+              <div class="svara-field">
+                <label for="sg-time" class="svara-help">Preferred time</label>
+                <input id="sg-time" type="time" class="svara-input" value="16:00" />
+              </div>
+            </div>
+          </div>
+
+          <div class="svara-field">
+            <span class="svara-label">Custom Styled File Dropzone (Replaces raw &lt;input type="file"&gt;)</span>
+            <label for="sg-audio-upload" class="svara-dropzone" id="sg-dropzone-label">
+              <input id="sg-audio-upload" type="file" class="sr-only" accept="audio/*" multiple />
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span class="svara-dropzone-title">Reference recordings</span>
+              <span class="svara-dropzone-sub">Choose 1–3 WAV/MP3 audio files or drag here</span>
+            </label>
+            <div id="sg-dropzone-files" class="svara-file-list" aria-live="polite">No audio files selected yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3C. Cards, Status Wells & Alert Banners -->
+      <div style="display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-6);">
+        <h3 style="font-size: var(--text-lg);">Flat Architectural Surfaces &amp; 4 Semantic Alert Banners</h3>
+        <div class="svara-form-grid">
+          <div class="svara-card">
+            <p class="svara-kicker">STANDARD CARD (.svara-card)</p>
+            <p>Flat <code>1px solid var(--border-default)</code> border with <code>16px</code> radius and zero nested drop-shadow stacks.</p>
+          </div>
+          <div class="svara-well">
+            <p class="svara-kicker">INSET STATUS WELL (.svara-well)</p>
+            <p>Subtle porcelain/slate recess for transcripts, selected files, and telemetry readouts.</p>
+          </div>
+          <div class="svara-mint-band">
+            <p class="svara-kicker">ICE MINT CLINICAL BAND (.svara-mint-band)</p>
+            <p>Calm clinical highlight band for VAD cadence reassurance and SvaraBridge advantage summary.</p>
+          </div>
+        </div>
+
+        <div class="svara-form-grid">
+          <div class="svara-alert svara-alert-info" role="status">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <div><strong>Info (role="status"):</strong> Simulated clinic desk ready for offline rehearsal.</div>
+          </div>
+          <div class="svara-alert svara-alert-success" role="status">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div><strong>Success (role="status"):</strong> Caption approved and transmitted via WebSocket relay.</div>
+          </div>
+          <div class="svara-alert svara-alert-warning" role="status">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <div><strong>Warning (role="status"):</strong> Microphone permission pending — sample call remains available.</div>
+          </div>
+          <div class="svara-alert svara-alert-error" role="alert">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div><strong>Error (role="alert" strictly):</strong> Relay disconnected — please reconnect before sending.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D. Badges & Interactive 320px-Safe Segmented Tabs -->
+      <div style="display: flex; flex-direction: column; gap: var(--space-4);">
+        <h3 style="font-size: var(--text-lg);">Compact Badges &amp; 320px-Safe Segmented Tabs (Zero Ellipsis Clipping)</h3>
+        <div class="svara-btn-row">
+          <span class="svara-badge svara-badge-mint">Personal AI voice</span>
+          <span class="svara-badge font-mono">Endpoint: 3.12s</span>
+          <span class="svara-badge svara-badge-mint">CHATTERBOX NEURAL READY</span>
+          <span class="svara-badge">Healthcare</span>
+          <span class="svara-badge svara-badge-sos">Urgent</span>
+        </div>
+
+        <div class="svara-field">
+          <span class="svara-label">PhraseLibrary Segmented Tabs (7 Tabs — wraps cleanly at 320px)</span>
+          <div class="svara-segmented" role="group" aria-label="Phrase categories">
+            <button type="button" class="svara-segmented-tab" aria-pressed="true">All</button>
+            <button type="button" class="svara-segmented-tab" aria-pressed="false">Favorites</button>
+            <button type="button" class="svara-segmented-tab" aria-pressed="false">Everyday</button>
+            <button type="button" class="svara-segmented-tab" aria-pressed="false">Healthcare</button>
+            <button type="button" class="svara-segmented-tab" aria-pressed="false">Assistance</button>
+            <button type="button" class="svara-segmented-tab" aria-pressed="false">Questions</button>
+            <button type="button" class="svara-segmented-tab" aria-pressed="false">Personal</button>
+          </div>
+        </div>
+
+        <div class="svara-field">
+          <span class="svara-label">DecksView Segmented Tabs (5 Tabs — zero truncation)</span>
+          <div class="svara-segmented" role="group" aria-label="Daily deck categories">
+            <button type="button" class="svara-segmented-tab" aria-pressed="true">All</button>
+            <button type="button" class="svara-segmented-tab" aria-pressed="false">Pain &amp; Symptoms</button>
+            <button type="button" class="svara-segmented-tab" aria-pressed="false">Home</button>
+            <button type="button" class="svara-segmented-tab" aria-pressed="false">Transit</button>
+            <button type="button" class="svara-segmented-tab" aria-pressed="false">Family</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. NAVIGATION SPECIFICATION & 320PX MOBILE DOCK PREVIEW
+         ====================================================================== -->
+    <section id="nav-spec" class="svara-card" aria-labelledby="nav-spec-heading">
+      <div class="svara-section-head">
+        <div>
+          <p class="svara-kicker">SECTION 04 · RESPONSIVE NAVIGATION SPEC</p>
+          <h2 id="nav-spec-heading" class="svara-section-title">8-Route Desktop Header + 5-Tab 320px Mobile Dock &amp; &ldquo;More&rdquo; Menu</h2>
+          <p class="svara-section-sub">
+            Replaces the cramped 8-column <code>0.54rem</code> mobile dock with 5 primary tabs (<code>Talk</code>, <code>Phrases</code>, <code>Decks</code>, <code>Voice</code>, <code>SOS</code>) at strict <code>12px</code> (<code>0.75rem</code>) untruncated labels, plus an Escape-dismissible header <strong>More</strong> menu for <code>Profile</code>, <code>Clinic Desk</code>, and <code>Test Lab</code>.
+          </p>
+        </div>
+      </div>
+
+      <div class="svara-form-grid" style="align-items: start;">
+        <div class="svara-well">
+          <p class="svara-kicker">MOBILE DOCK CONTRACT (&lt; 768px)</p>
+          <ul style="margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-sm);">
+            <li><strong>5 equal columns:</strong> <code>grid-template-columns: repeat(5, minmax(0, 1fr))</code></li>
+            <li><strong>Untruncated labels:</strong> <code>font-size: 0.75rem</code> (<code>12px</code>), zero <code>text-overflow: ellipsis</code></li>
+            <li><strong>SOS distinction:</strong> 5th tab styled in high-contrast Crimson tint (<code>#991B1B</code> on <code>#FEF2F2</code> light / <code>#FECACA</code> on <code>#3B1212</code> dark)</li>
+            <li><strong>Bottom clearance:</strong> <code>main { padding-bottom: 6.5rem }</code> prevents dock from covering controls</li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="svara-label" style="margin-bottom: var(--space-2);">320px Mobile Dock Frame Preview (Live on &lt;768px at bottom of screen)</p>
+          <div class="svara-phone-preview-shell">
+            <div style="padding: var(--space-3); font-size: var(--text-xs); color: var(--ink-muted);">
+              320px viewport bottom edge — all 5 labels remain crisp and unclipped:
+            </div>
+            <div class="svara-phone-preview-bar" role="presentation">
+              <div class="svara-mobile-tab" aria-current="page">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                <span class="svara-tab-label">Talk</span>
+              </div>
+              <div class="svara-mobile-tab">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span class="svara-tab-label">Phrases</span>
+              </div>
+              <div class="svara-mobile-tab">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                <span class="svara-tab-label">Decks</span>
+              </div>
+              <div class="svara-mobile-tab">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>
+                <span class="svara-tab-label">Voice</span>
+              </div>
+              <div class="svara-mobile-tab is-sos">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                <span class="svara-tab-label">SOS</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         5. SAMPLE PRIMARY SECTION — REAL SVARABRIDGE /patient COPY
+         ====================================================================== -->
+    <section id="patient-sample" class="svara-card" aria-labelledby="sample-heading" style="display: flex; flex-direction: column; gap: var(--space-6);">
+      <div class="svara-section-head" style="margin-bottom: 0;">
+        <div>
+          <p class="svara-kicker">SECTION 05 · REAL /patient SAMPLE SECTION</p>
+          <h2 id="sample-heading" class="svara-section-title">Patient Clinic Relay, Speech Stage, Quick Dock &amp; Private Review</h2>
+          <p class="svara-section-sub">
+            Built verbatim with authentic SvaraBridge bilingual Hindi/Hinglish/English copy and immutable Playwright contracts (<code>button.svara-visual-stage</code>, <code>.appointment</code>, <code>.review</code>, <code>.sentence</code>, and <code>aria-label="✧ Guided Tour"</code> with zero visible sparkle glyph).
+          </p>
+        </div>
+      </div>
+
+      <!-- 5A. Patient Hero -->
+      <div class="svara-hero-emerald">
+        <div class="svara-hero-top">
+          <div>
+            <p class="svara-hero-kicker">TAKE YOUR TIME · PAUSE-TOLERANT SPEECH</p>
+            <h3 class="svara-hero-title">Call my clinic</h3>
+            <p class="svara-hero-status" role="status">Ready to start.</p>
+          </div>
+          <button type="button" class="btn btn-on-dark" aria-label="✧ Guided Tour">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            <span>Guided Tour</span>
+          </button>
+        </div>
+
+        <div class="svara-hero-call-strip">
+          <div style="display: flex; flex-direction: column; gap: var(--space-1); max-width: 58ch;">
+            <h4 class="font-editorial" style="font-size: var(--text-xl); font-weight: 400;">Whenever you&rsquo;re ready, I&rsquo;m listening.</h4>
+            <p style="font-size: var(--text-sm); color: var(--ink-secondary);">
+              Start a private clinic call, test the exchange with our simulated desk, or speak aloud right away.
+            </p>
+          </div>
+          <div class="svara-btn-row">
+            <button type="button" class="btn btn-primary" data-scan>Call my clinic</button>
+            <button type="button" class="btn btn-secondary" data-scan>Try a sample call</button>
+          </div>
+        </div>
+
+        <p style="font-size: var(--text-xs); color: var(--ink-on-hero-muted);">
+          <strong>Implementation Contract:</strong> Guided Tour preserves <code>aria-label="✧ Guided Tour"</code> for Playwright compatibility while rendering the crisp <code>compass</code> SVG icon visually (zero visible <code>✧</code> sparkle, zero hero orbs, zero <code>CircularText</code>, zero pulsing dot matrix).
+        </p>
+      </div>
+
+      <!-- 5B. Pause-Tolerant Speech Stage Preview -->
+      <div class="svara-well" style="display: flex; flex-direction: column; gap: var(--space-4);">
+        <div>
+          <p class="svara-kicker">LIVE SPEECH ASSISTANT</p>
+          <h3 class="font-editorial" style="font-size: var(--text-xl); font-weight: 400;">Speak aloud or prepare a message</h3>
+        </div>
+
+        <div class="svara-stage-layout">
+          <div class="svara-stage-center">
+            <button type="button" class="svara-visual-stage" data-scan data-phase="idle" aria-label="Voice sphere: Activate to capture speech turn">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              <span class="svara-stage-phase" data-stage-phase-label>TAP TO SPEAK</span>
+              <span class="svara-stage-sub" data-stage-sub-label>Calm acoustic ring</span>
+            </button>
+            <span class="svara-badge svara-badge-mint" data-cadence-pill>Calibrated cadence: 3.0s pause tolerance</span>
+            <p style="font-size: var(--text-sm); color: var(--ink-secondary);">
+              Take your time. Mid-sentence pauses will not cut you off.
+            </p>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+            <div class="svara-btn-row">
+              <button type="button" class="btn btn-primary" data-scan data-stage-action>Start speaking</button>
+              <button type="button" class="btn btn-secondary" data-scan>Use sample recording</button>
+            </div>
+            <div class="svara-btn-row">
+              <button type="button" class="btn btn-ghost">Write a message</button>
+              <button type="button" class="btn btn-ghost">Browse saved phrases</button>
+            </div>
+            <p class="svara-help" role="status" data-stage-status>Ready. Click the acoustic stage or Start speaking to toggle listening state.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5C. Quick Conversational Dock -->
+      <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2);">
+          <p class="svara-kicker" style="margin-bottom: 0;">INSTANT CONVERSATIONAL DOCK · 1-TAP SPEECH</p>
+          <a href="#components" class="svara-nav-link" style="padding: 0.25rem 0.5rem;">
+            <span>More daily decks</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+
+        <div class="svara-dock-grid">
+          <button type="button" class="svara-dock-btn" data-scan data-speak="हाँ, ठीक है।">
+            <span class="svara-dock-top dock-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span class="dock-hi" lang="hi">हाँ</span>
+            <span class="dock-en">Yes</span>
+          </button>
+
+          <button type="button" class="svara-dock-btn" data-scan data-speak="नहीं, धन्यवाद।">
+            <span class="svara-dock-top dock-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </span>
+            <span class="dock-hi" lang="hi">नहीं</span>
+            <span class="dock-en">No</span>
+          </button>
+
+          <button type="button" class="svara-dock-btn" data-scan data-speak="कृपया थोड़ा रुकिए, मुझे बोलने में समय लगता है।">
+            <span class="svara-dock-top dock-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+            <span class="dock-hi" lang="hi">रुकिए</span>
+            <span class="dock-en">Wait</span>
+          </button>
+
+          <button type="button" class="svara-dock-btn" data-scan data-speak="आपका बहुत धन्यवाद।">
+            <span class="svara-dock-top dock-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            </span>
+            <span class="dock-hi" lang="hi">धन्यवाद</span>
+            <span class="dock-en">Thanks</span>
+          </button>
+
+          <button type="button" class="svara-dock-btn" data-scan data-speak="कृपया दोबारा बताइए।">
+            <span class="svara-dock-top dock-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+            </span>
+            <span class="dock-hi" lang="hi">दोहराइए</span>
+            <span class="dock-en">Repeat</span>
+          </button>
+        </div>
+        <p id="sg-dock-status" class="svara-help" role="status">Tap any Quick Dock button to preview the Hindi spoken turn.</p>
+      </div>
+
+      <!-- 5D. Appointment Status + Private Review Card -->
+      <div class="appointment" role="status">
+        <div>
+          <p class="svara-kicker" style="margin-bottom: var(--space-1);">APPOINTMENT EXCHANGE</p>
+          <strong>Offer open</strong> · Friday, 4 Dec, 5:00 pm · India time
+        </div>
+        <div class="svara-btn-row">
+          <button type="button" class="btn btn-secondary">Decline offer</button>
+          <button type="button" class="btn btn-secondary">Accept for review</button>
+          <button type="button" class="btn btn-secondary">Request another time</button>
+          <button type="button" class="btn btn-ghost">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg>
+            <span>AI reply ideas</span>
+          </button>
+        </div>
+      </div>
+
+      <article class="review" aria-labelledby="private-review">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2);">
+          <div>
+            <p class="svara-review-eyebrow">CONFIDENTIAL DRAFT · NOT TRANSMITTED</p>
+            <h3 id="private-review" class="font-editorial" style="font-size: var(--text-xl); font-weight: 400;">Private review</h3>
+          </div>
+          <span class="svara-badge svara-badge-mint">PERSONAL ALIAS LEXICON APPLIED</span>
+        </div>
+
+        <details class="svara-well">
+          <summary style="cursor: pointer; font-weight: 700; color: var(--ink-strong);">Original transcript</summary>
+          <div style="margin-top: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2);">
+            <p lang="hi">शुक्रवार शाम पाँच बजे नहीं। सोमवार चार बजे मिल सकता है?</p>
+            <p style="font-size: var(--text-sm); color: var(--ink-secondary);">
+              Raw Hinglish: <code>Monday ko देसमुख se milna hai.</code> → Mapped: <code>देसमुख → Dr. Deshmukh (exact)</code>
+            </p>
+          </div>
+        </details>
+
+        <div>
+          <p class="svara-label" style="margin-bottom: var(--space-2);">Reviewed wording caption</p>
+          <p class="sentence" lang="hi">
+            नहीं, शुक्रवार, चार दिसंबर, शाम पाँच बजे मेरे लिए ठीक नहीं है। क्या सोमवार, तीस नवंबर, शाम चार बजे मिल सकता है?
+          </p>
+          <p class="svara-help" style="margin-top: var(--space-2);">Requested slot: Monday, 30 Nov, 4:00 pm · India time</p>
+        </div>
+
+        <div class="svara-btn-row">
+          <button type="button" class="btn btn-secondary" data-scan>Read back privately</button>
+          <button type="button" class="btn btn-secondary" data-scan>I reviewed the caption</button>
+          <button type="button" class="btn btn-primary" data-scan>Approve and send</button>
+          <button type="button" class="btn btn-ghost">Speak aloud (In-room)</button>
+          <button type="button" class="btn btn-ghost">Copy wording</button>
+          <button type="button" class="btn btn-ghost">Cancel draft</button>
+        </div>
+      </article>
+
+      <!-- 5E. Patient-Controlled Speech Pipeline (No pulsing 2x2 dot matrix) -->
+      <div>
+        <p class="svara-kicker">HOW IT WORKS · VERIFIABLE SAFETY STAGES</p>
+        <div class="svara-pipeline-grid">
+          <div class="svara-pipeline-step">
+            <span class="font-mono svara-help">1.1 · Armed</span>
+            <strong>Capture &amp; Cadence Guard</strong>
+            <span class="svara-help">3.0s Silero VAD window · zero mid-pause cutoff</span>
+          </div>
+          <div class="svara-pipeline-step">
+            <span class="font-mono svara-help">1.2 · Standby</span>
+            <strong>Hindi ASR &amp; Phonetic Lexicon</strong>
+            <span class="svara-help">Devanagari recognition + reversible entity map</span>
+          </div>
+          <div class="svara-pipeline-step">
+            <span class="font-mono svara-help">1.3 · Confidential</span>
+            <strong>Private Review &amp; Consent Gate</strong>
+            <span class="svara-help">Raw wording visible, 300ms echo guard, read-back check</span>
+          </div>
+          <div class="svara-pipeline-step">
+            <span class="font-mono svara-help">1.4 · Solo ready</span>
+            <strong>Verified Clinic / Voice Delivery</strong>
+            <span class="svara-help">Authoritative WebSocket relay &amp; personal WAV parity</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         6. ANTI-AI-CLICHÉ CHECKLIST
+         ====================================================================== -->
+    <section id="anti-cliche" class="svara-card" aria-labelledby="anti-cliche-heading">
+      <div class="svara-section-head">
+        <div>
+          <p class="svara-kicker">SECTION 06 · ANTI-AI-SLOP GUARDRAILS</p>
+          <h2 id="anti-cliche-heading" class="svara-section-title">Banned AI-Template Patterns (Verified Absent)</h2>
+          <p class="svara-section-sub">
+            All nine decorative patterns below are eliminated from this style guide and banned across M2–M4 React rewrites.
+          </p>
+        </div>
+      </div>
+
+      <div class="svara-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Banned AI-Template Pattern</th>
+              <th>Calm Clinical Replacement</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Background grids &amp; radial aurora blobs (<code>body::before</code>)</td><td>Warm Porcelain <code>#F5F8F8</code> / Nightstand Slate <code>#091717</code></td><td>Eliminated</td></tr>
+            <tr><td>2</td><td>Floating hero glass orbs (<code>.svara-hero-orb-a/b</code>)</td><td>Flat Deep Emerald architectural header card</td><td>Eliminated</td></tr>
+            <tr><td>3</td><td>Spinning <code>CircularText</code> rings</td><td>Static typographic kickers &amp; tabular telemetry</td><td>Eliminated</td></tr>
+            <tr><td>4</td><td><code>ClickSpark</code> particle bursts</td><td>Crisp dual-ring <code>:focus-visible</code> &amp; <code>.scan</code> feedback</td><td>Eliminated</td></tr>
+            <tr><td>5</td><td><code>Magnet</code> pull &amp; 3D tilt/glare <code>SpotlightCard</code></td><td>Flat <code>1px solid var(--border-default)</code> cards</td><td>Eliminated</td></tr>
+            <tr><td>6</td><td>Animated rainbow sweep borders (<code>.svara-shine-border-ring</code>)</td><td>Static 1px architectural borders</td><td>Eliminated</td></tr>
+            <tr><td>7</td><td>Pulsing 2&times;2 dot matrices, shimmer, scramble text, <code>LiquidGlassDefs</code></td><td>Unified 1.75px stroke inline SVG icons</td><td>Eliminated</td></tr>
+            <tr><td>8</td><td>Nested multi-shadow card stacks</td><td>Zero shadows on cards; single <code>--shadow-elevated</code> on sticky nav/dialogs</td><td>Eliminated</td></tr>
+            <tr><td>9</td><td>Coral/Crimson on standard CTAs</td><td>Deep Emerald primary CTA; Crimson strictly on <code>/sos</code> &amp; Delete</td><td>Enforced</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Architectural Footer -->
+  <footer class="svara-footer">
+    <div class="svara-footer-inner">
+      <div class="svara-footer-grid">
+        <div>
+          <p class="svara-hero-kicker">SVARABRIDGE CLINICAL RELAY</p>
+          <h2 class="font-editorial" style="font-size: var(--text-xl); color: var(--ink-on-hero); font-weight: 400; margin-top: var(--space-1);">
+            Patient-controlled speech relay &amp; personal voice identity.
+          </h2>
+          <p style="font-size: var(--text-sm); color: var(--ink-on-hero-muted); margin-top: var(--space-2);">
+            Drafts remain confidential on this device until explicitly reviewed and approved. Built with single-switch scanning, Hindi/Hinglish pause preservation, and private neural synthesis.
+          </p>
+        </div>
+
+        <div>
+          <p class="svara-hero-kicker">PATIENT SUITE</p>
+          <div style="display: flex; flex-direction: column; margin-top: var(--space-2);">
+            <a href="#patient-sample" class="svara-footer-link">Live Communicate</a>
+            <a href="#components" class="svara-footer-link">Saved Phrases</a>
+            <a href="#components" class="svara-footer-link">Daily Situation Decks</a>
+            <a href="#sos-spec" class="svara-footer-link">Nightstand SOS</a>
+          </div>
+        </div>
+
+        <div>
+          <p class="svara-hero-kicker">VOICE &amp; CLINIC</p>
+          <div style="display: flex; flex-direction: column; margin-top: var(--space-2);">
+            <a href="#components" class="svara-footer-link">My Voice Studio</a>
+            <a href="#tokens" class="svara-footer-link">Adaptive Profile</a>
+            <a href="#patient-sample" class="svara-footer-link">Clinic Reception Desk</a>
+            <a href="#icons" class="svara-footer-link">Speech Diagnostics Lab</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="svara-footer-meta">
+        <span>SILERO VAD · FREELLMAPI · CHATTERBOX ONNX · PLAYBACK GATE</span>
+        <span>PRESS SPACE TO SELECT DURING SWITCH SCAN</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom 5-Tab Dock (< 768px ONLY) -->
+  <nav class="svara-mobile-nav" aria-label="Mobile Navigation">
+    <a href="#patient-sample" class="svara-mobile-tab" aria-current="page">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+      <span class="svara-tab-label">Talk</span>
+    </a>
+    <a href="#components" class="svara-mobile-tab">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span class="svara-tab-label">Phrases</span>
+    </a>
+    <a href="#components" class="svara-mobile-tab">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      <span class="svara-tab-label">Decks</span>
+    </a>
+    <a href="#components" class="svara-mobile-tab">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>
+      <span class="svara-tab-label">Voice</span>
+    </a>
+    <a href="#sos-spec" class="svara-mobile-tab is-sos">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+      <span class="svara-tab-label">SOS</span>
+    </a>
+  </nav>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeBtn = document.querySelector("[data-theme-toggle]");
+      const themeLabel = document.querySelector("[data-theme-label]");
+      const themeStatus = document.getElementById("sg-theme-status");
+
+      if (themeBtn) {
+        themeBtn.addEventListener("click", function () {
+          const isDark = root.getAttribute("data-theme") === "dark";
+          const next = isDark ? "light" : "dark";
+          root.setAttribute("data-theme", next);
+          themeBtn.setAttribute("aria-pressed", next === "dark" ? "true" : "false");
+          if (themeLabel) {
+            themeLabel.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+          }
+          if (themeStatus) {
+            themeStatus.textContent =
+              next === "dark"
+                ? "Dark Mode — Low-Glare Nightstand Slate & Teal"
+                : "Light Mode — Warm Porcelain & Clinical Emerald";
+          }
+        });
+      }
+
+      // Segmented tab groups
+      document.querySelectorAll(".svara-segmented").forEach(function (group) {
+        const tabs = group.querySelectorAll(".svara-segmented-tab");
+        tabs.forEach(function (tab) {
+          tab.addEventListener("click", function () {
+            tabs.forEach(function (t) {
+              t.setAttribute("aria-pressed", t === tab ? "true" : "false");
+            });
+          });
+        });
+      });
+
+      // Styled file dropzone live feedback
+      const fileInput = document.getElementById("sg-audio-upload");
+      const fileList = document.getElementById("sg-dropzone-files");
+      const dropLabel = document.getElementById("sg-dropzone-label");
+      function renderFiles(files) {
+        if (!fileList) return;
+        if (!files || files.length === 0) {
+          fileList.textContent = "No audio files selected yet.";
+          return;
+        }
+        const names = Array.from(files).map(function (f) { return f.name; }).join(", ");
+        fileList.textContent = "Selected: " + names;
+      }
+      if (fileInput) {
+        fileInput.addEventListener("change", function () {
+          renderFiles(fileInput.files);
+        });
+      }
+      if (dropLabel) {
+        dropLabel.addEventListener("dragover", function (e) {
+          e.preventDefault();
+          dropLabel.classList.add("is-dragover");
+        });
+        dropLabel.addEventListener("dragleave", function () {
+          dropLabel.classList.remove("is-dragover");
+        });
+        dropLabel.addEventListener("drop", function (e) {
+          e.preventDefault();
+          dropLabel.classList.remove("is-dragover");
+          if (e.dataTransfer && e.dataTransfer.files) {
+            renderFiles(e.dataTransfer.files);
+          }
+        });
+      }
+
+      // Mobile "More" menu toggle + Escape close
+      const moreBtn = document.querySelector("[data-mobile-more-toggle]");
+      const moreMenu = document.getElementById("mobile-more-menu");
+      function setMoreOpen(open) {
+        if (!moreBtn || !moreMenu) return;
+        moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        if (open) {
+          moreMenu.removeAttribute("hidden");
+        } else {
+          moreMenu.setAttribute("hidden", "");
+        }
+      }
+      if (moreBtn && moreMenu) {
+        moreBtn.addEventListener("click", function () {
+          const isOpen = moreBtn.getAttribute("aria-expanded") === "true";
+          setMoreOpen(!isOpen);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && moreBtn.getAttribute("aria-expanded") === "true") {
+            setMoreOpen(false);
+            moreBtn.focus();
+          }
+        });
+      }
+
+      // Interactive Switch-Scan Demo
+      const scanToggle = document.querySelector("[data-scan-demo-toggle]");
+      const scanNext = document.querySelector("[data-scan-next]");
+      const scanLabel = document.querySelector("[data-scan-btn-label]");
+      let scanActive = false;
+      let scanIndex = 0;
+      let scanTimer = null;
+
+      function getScanTargets() {
+        return Array.from(document.querySelectorAll("main [data-scan]:not([disabled])"));
+      }
+      function clearScan() {
+        document.querySelectorAll(".scan").forEach(function (el) {
+          el.classList.remove("scan");
+        });
+      }
+      function applyScanAt(idx) {
+        const targets = getScanTargets();
+        if (targets.length === 0) return;
+        clearScan();
+        scanIndex = ((idx % targets.length) + targets.length) % targets.length;
+        targets[scanIndex].classList.add("scan");
+      }
+      if (scanToggle) {
+        scanToggle.addEventListener("click", function () {
+          scanActive = !scanActive;
+          scanToggle.setAttribute("aria-pressed", scanActive ? "true" : "false");
+          if (scanActive) {
+            scanIndex = 0;
+            applyScanAt(0);
+            if (scanLabel) scanLabel.textContent = "Stop Switch Scan Demo";
+            if (scanNext) scanNext.removeAttribute("hidden");
+            scanTimer = window.setInterval(function () {
+              applyScanAt(scanIndex + 1);
+            }, 2200);
+          } else {
+            if (scanTimer) {
+              window.clearInterval(scanTimer);
+              scanTimer = null;
+            }
+            clearScan();
+            if (scanLabel) scanLabel.textContent = "Demo Switch Scan (.scan)";
+            if (scanNext) scanNext.setAttribute("hidden", "");
+          }
+        });
+      }
+      if (scanNext) {
+        scanNext.addEventListener("click", function () {
+          if (scanActive) applyScanAt(scanIndex + 1);
+        });
+      }
+
+      // Speech Stage Toggle (TAP TO SPEAK <-> LISTENING)
+      const stageBtn = document.querySelector("button.svara-visual-stage");
+      const stageActionBtn = document.querySelector("[data-stage-action]");
+      const phaseLabel = document.querySelector("[data-stage-phase-label]");
+      const subLabel = document.querySelector("[data-stage-sub-label]");
+      const cadencePill = document.querySelector("[data-cadence-pill]");
+      const stageStatus = document.querySelector("[data-stage-status]");
+      let listening = false;
+
+      function toggleStage() {
+        listening = !listening;
+        if (stageBtn) {
+          stageBtn.setAttribute("data-phase", listening ? "recording" : "idle");
+          stageBtn.setAttribute(
+            "aria-label",
+            listening
+              ? "Voice sphere: Listening, activate to complete capture"
+              : "Voice sphere: Activate to capture speech turn"
+          );
+        }
+        if (phaseLabel) phaseLabel.textContent = listening ? "LISTENING" : "TAP TO SPEAK";
+        if (subLabel) subLabel.textContent = listening ? "Tap to finish" : "Calm acoustic ring";
+        if (cadencePill) {
+          cadencePill.textContent = listening
+            ? "Listening through your pause · 3.0s cadence guard active"
+            : "Calibrated cadence: 3.0s pause tolerance";
+        }
+        if (stageActionBtn) stageActionBtn.textContent = listening ? "Finish recording" : "Start speaking";
+        if (stageStatus) {
+          stageStatus.textContent = listening
+            ? "Listening. Take your time."
+            : "Ready. Click the acoustic stage or Start speaking to toggle listening state.";
+        }
+      }
+      if (stageBtn) stageBtn.addEventListener("click", toggleStage);
+      if (stageActionBtn) stageActionBtn.addEventListener("click", toggleStage);
+
+      // Quick Conversational Dock preview status
+      const dockStatus = document.getElementById("sg-dock-status");
+      document.querySelectorAll(".svara-dock-btn[data-speak]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (dockStatus) {
+            dockStatus.textContent = "Spoken turn ready: " + btn.getAttribute("data-speak");
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
