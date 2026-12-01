@@ -255,7 +255,6 @@
 
     html {
       font-size: 16px;
-      scroll-behavior: smooth;
     }
 
     body {
@@ -757,7 +756,7 @@
       text-decoration: none;
       cursor: pointer;
       border: 1px solid transparent;
-      transition: background var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+      transition: border-color var(--duration-fast) var(--ease-out);
       text-align: center;
     }
 
@@ -1069,6 +1068,29 @@
 
     tr:last-child td {
       border-bottom: none;
+    }
+
+    @media (max-width: 640px) {
+      table, tbody, tr, td {
+        display: block;
+        width: 100%;
+        min-width: 0;
+      }
+      thead {
+        display: none;
+      }
+      tr {
+        border-bottom: 1px solid var(--border-default);
+        padding: var(--space-2) 0;
+      }
+      tr:last-child {
+        border-bottom: none;
+      }
+      td {
+        padding: var(--space-1) var(--space-3);
+        border-bottom: none;
+        overflow-wrap: anywhere;
+      }
     }
 
     /* ==========================================================================
@@ -1523,7 +1545,7 @@
          OVERVIEW HEADER
          ====================================================================== -->
     <section class="svara-card" aria-labelledby="sg-title">
-      <p class="svara-kicker">SVARABRIDGE DESIGN SYSTEM · SOURCE OF TRUTH (M1)</p>
+      <div class="svara-kicker">SVARABRIDGE DESIGN SYSTEM · SOURCE OF TRUTH (M1)</div>
       <h1 id="sg-title" class="font-editorial" style="font-size: var(--text-2xl); font-weight: 400;">
         Calm Clinical Editorial Style Guide
       </h1>
@@ -1561,7 +1583,7 @@
     <section id="tokens" class="svara-card" aria-labelledby="tokens-heading">
       <div class="svara-section-head">
         <div>
-          <p class="svara-kicker">SECTION 01 · FOUNDATION TOKENS</p>
+          <div class="svara-kicker">SECTION 01 · FOUNDATION TOKENS</div>
           <h2 id="tokens-heading" class="svara-section-title">Color Palette, WCAG 2.1 Contrast &amp; Scale</h2>
           <p class="svara-section-sub">
             Clinical Emerald (<code>#005453</code> / <code>#1BA8A6</code>) governs routine care actions; Crimson (<code>#B91C1C</code>) is strictly isolated to <code>/sos</code> and destructive confirmations. Never render raw <code>#16ABA9</code> as text on light surfaces (2.83:1 fail); use <code>--accent-text: #0B6E6B</code> (6.07:1 on card).
@@ -1689,7 +1711,7 @@
 
       <div class="svara-form-grid">
         <div class="svara-well">
-          <p class="svara-kicker">TYPOGRAPHY SCALE</p>
+          <div class="svara-kicker">TYPOGRAPHY SCALE</div>
           <p class="font-editorial" style="font-size: 2rem; color: var(--ink-strong);">Instrument Serif Display (h1/h2)</p>
           <p style="font-size: var(--text-base); margin-top: var(--space-2);">Plus Jakarta Sans UI Body — <code>16px</code> (<code>1rem</code>) base</p>
           <p style="font-size: var(--text-sm); color: var(--ink-secondary); margin-top: var(--space-1);">Secondary &amp; Controls — <code>14px</code> (<code>0.875rem</code>)</p>
@@ -1698,7 +1720,7 @@
         </div>
 
         <div class="svara-well">
-          <p class="svara-kicker">SPACING, RADII &amp; FLAT ELEVATION</p>
+          <div class="svara-kicker">SPACING, RADII &amp; FLAT ELEVATION</div>
           <ul style="margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm);">
             <li><strong>Spacing:</strong> <code>--space-1</code> (4px) through <code>--space-16</code> (64px)</li>
             <li><strong>--radius-sm (8px):</strong> Checkboxes, compact inner chips</li>
@@ -1717,7 +1739,7 @@
     <section id="icons" class="svara-card" aria-labelledby="icons-heading">
       <div class="svara-section-head">
         <div>
-          <p class="svara-kicker">SECTION 02 · UNIFIED ICONOGRAPHY</p>
+          <div class="svara-kicker">SECTION 02 · UNIFIED ICONOGRAPHY</div>
           <h2 id="icons-heading" class="svara-section-title">1.75px Stroke Inline SVG Icon System (47 Icons)</h2>
           <p class="svara-section-sub">
             Replaces all geometric Unicode glyphs (<code>◎ ▤ ◫ ◌ ▲ ◈ ▢ ◇</code>), stars, emojis, and <code>✧</code> sparkles with a single <code>viewBox="0 0 24 24"</code>, <code>stroke-width="1.75"</code>, <code>currentColor</code> icon contract.
@@ -1783,7 +1805,7 @@
     <section id="components" class="svara-card" aria-labelledby="components-heading">
       <div class="svara-section-head">
         <div>
-          <p class="svara-kicker">SECTION 03 · INTERACTIVE COMPONENTS</p>
+          <div class="svara-kicker">SECTION 03 · INTERACTIVE COMPONENTS</div>
           <h2 id="components-heading" class="svara-section-title">Buttons, Inputs, Dropzones, Cards, Alerts &amp; Segmented Tabs</h2>
           <p class="svara-section-sub">
             Every control enforces a minimum <code>48px</code> interactive target, <code>--radius-md (12px)</code> multi-line safe corners, explicit disabled tokens, and 320px wrap-safe segmented groups.
@@ -1795,7 +1817,7 @@
       <div style="display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-6);">
         <h3 style="font-size: var(--text-lg);">Buttons — Clinical Actions vs. Emergency &amp; Destructive Only</h3>
         <div class="svara-well">
-          <p class="svara-kicker">ROUTINE CLINICAL ACTIONS (EMERALD / SECONDARY / GHOST / DISABLED)</p>
+          <div class="svara-kicker">ROUTINE CLINICAL ACTIONS (EMERALD / SECONDARY / GHOST / DISABLED)</div>
           <div class="svara-btn-row">
             <button type="button" class="btn btn-primary" data-scan>Call my clinic</button>
             <button type="button" class="btn btn-primary">Speak to Doctor / Family</button>
@@ -1879,15 +1901,15 @@
         <h3 style="font-size: var(--text-lg);">Flat Architectural Surfaces &amp; 4 Semantic Alert Banners</h3>
         <div class="svara-form-grid">
           <div class="svara-card">
-            <p class="svara-kicker">STANDARD CARD (.svara-card)</p>
+            <div class="svara-kicker">STANDARD CARD (.svara-card)</div>
             <p>Flat <code>1px solid var(--border-default)</code> border with <code>16px</code> radius and zero nested drop-shadow stacks.</p>
           </div>
           <div class="svara-well">
-            <p class="svara-kicker">INSET STATUS WELL (.svara-well)</p>
+            <div class="svara-kicker">INSET STATUS WELL (.svara-well)</div>
             <p>Subtle porcelain/slate recess for transcripts, selected files, and telemetry readouts.</p>
           </div>
           <div class="svara-mint-band">
-            <p class="svara-kicker">ICE MINT CLINICAL BAND (.svara-mint-band)</p>
+            <div class="svara-kicker">ICE MINT CLINICAL BAND (.svara-mint-band)</div>
             <p>Calm clinical highlight band for VAD cadence reassurance and SvaraBridge advantage summary.</p>
           </div>
         </div>
@@ -1955,7 +1977,7 @@
     <section id="nav-spec" class="svara-card" aria-labelledby="nav-spec-heading">
       <div class="svara-section-head">
         <div>
-          <p class="svara-kicker">SECTION 04 · RESPONSIVE NAVIGATION SPEC</p>
+          <div class="svara-kicker">SECTION 04 · RESPONSIVE NAVIGATION SPEC</div>
           <h2 id="nav-spec-heading" class="svara-section-title">8-Route Desktop Header + 5-Tab 320px Mobile Dock &amp; &ldquo;More&rdquo; Menu</h2>
           <p class="svara-section-sub">
             Replaces the cramped 8-column <code>0.54rem</code> mobile dock with 5 primary tabs (<code>Talk</code>, <code>Phrases</code>, <code>Decks</code>, <code>Voice</code>, <code>SOS</code>) at strict <code>12px</code> (<code>0.75rem</code>) untruncated labels, plus an Escape-dismissible header <strong>More</strong> menu for <code>Profile</code>, <code>Clinic Desk</code>, and <code>Test Lab</code>.
@@ -1965,7 +1987,7 @@
 
       <div class="svara-form-grid" style="align-items: start;">
         <div class="svara-well">
-          <p class="svara-kicker">MOBILE DOCK CONTRACT (&lt; 768px)</p>
+          <div class="svara-kicker">MOBILE DOCK CONTRACT (&lt; 768px)</div>
           <ul style="margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-sm);">
             <li><strong>5 equal columns:</strong> <code>grid-template-columns: repeat(5, minmax(0, 1fr))</code></li>
             <li><strong>Untruncated labels:</strong> <code>font-size: 0.75rem</code> (<code>12px</code>), zero <code>text-overflow: ellipsis</code></li>
@@ -2013,7 +2035,7 @@
     <section id="patient-sample" class="svara-card" aria-labelledby="sample-heading" style="display: flex; flex-direction: column; gap: var(--space-6);">
       <div class="svara-section-head" style="margin-bottom: 0;">
         <div>
-          <p class="svara-kicker">SECTION 05 · REAL /patient SAMPLE SECTION</p>
+          <div class="svara-kicker">SECTION 05 · REAL /patient SAMPLE SECTION</div>
           <h2 id="sample-heading" class="svara-section-title">Patient Clinic Relay, Speech Stage, Quick Dock &amp; Private Review</h2>
           <p class="svara-section-sub">
             Built verbatim with authentic SvaraBridge bilingual Hindi/Hinglish/English copy and immutable Playwright contracts (<code>button.svara-visual-stage</code>, <code>.appointment</code>, <code>.review</code>, <code>.sentence</code>, and <code>aria-label="✧ Guided Tour"</code> with zero visible sparkle glyph).
@@ -2056,7 +2078,7 @@
       <!-- 5B. Pause-Tolerant Speech Stage Preview -->
       <div class="svara-well" style="display: flex; flex-direction: column; gap: var(--space-4);">
         <div>
-          <p class="svara-kicker">LIVE SPEECH ASSISTANT</p>
+          <div class="svara-kicker">LIVE SPEECH ASSISTANT</div>
           <h3 class="font-editorial" style="font-size: var(--text-xl); font-weight: 400;">Speak aloud or prepare a message</h3>
         </div>
 
@@ -2090,7 +2112,7 @@
       <!-- 5C. Quick Conversational Dock -->
       <div style="display: flex; flex-direction: column; gap: var(--space-3);">
         <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2);">
-          <p class="svara-kicker" style="margin-bottom: 0;">INSTANT CONVERSATIONAL DOCK · 1-TAP SPEECH</p>
+          <div class="svara-kicker" style="margin-bottom: 0;">INSTANT CONVERSATIONAL DOCK · 1-TAP SPEECH</div>
           <a href="#components" class="svara-nav-link" style="padding: 0.25rem 0.5rem;">
             <span>More daily decks</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
@@ -2144,7 +2166,7 @@
       <!-- 5D. Appointment Status + Private Review Card -->
       <div class="appointment" role="status">
         <div>
-          <p class="svara-kicker" style="margin-bottom: var(--space-1);">APPOINTMENT EXCHANGE</p>
+          <div class="svara-kicker" style="margin-bottom: var(--space-1);">APPOINTMENT EXCHANGE</div>
           <strong>Offer open</strong> · Friday, 4 Dec, 5:00 pm · India time
         </div>
         <div class="svara-btn-row">
@@ -2197,7 +2219,7 @@
 
       <!-- 5E. Patient-Controlled Speech Pipeline (No pulsing 2x2 dot matrix) -->
       <div>
-        <p class="svara-kicker">HOW IT WORKS · VERIFIABLE SAFETY STAGES</p>
+        <div class="svara-kicker">HOW IT WORKS · VERIFIABLE SAFETY STAGES</div>
         <div class="svara-pipeline-grid">
           <div class="svara-pipeline-step">
             <span class="font-mono svara-help">1.1 · Armed</span>
@@ -2229,7 +2251,7 @@
     <section id="anti-cliche" class="svara-card" aria-labelledby="anti-cliche-heading">
       <div class="svara-section-head">
         <div>
-          <p class="svara-kicker">SECTION 06 · ANTI-AI-SLOP GUARDRAILS</p>
+          <div class="svara-kicker">SECTION 06 · ANTI-AI-SLOP GUARDRAILS</div>
           <h2 id="anti-cliche-heading" class="svara-section-title">Banned AI-Template Patterns (Verified Absent)</h2>
           <p class="svara-section-sub">
             All nine decorative patterns below are eliminated from this style guide and banned across M2–M4 React rewrites.

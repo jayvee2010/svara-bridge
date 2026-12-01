@@ -143,7 +143,7 @@ def t3_pw_mobile_320_onboarding_modal_and_escape(ctx: TestContext) -> None:
     try:
         page = c.new_page()
         goto_settled(page, f"{ctx.origin}/patient")
-        page.get_by_role("button", name="✧ Guided Tour").click()
+        page.get_by_role("button", name="Guided Tour").click()
         dlg = page.locator("[role='dialog'][aria-modal='true']")
         expect(dlg).to_be_visible()
         assert page.evaluate("() => Boolean(document.activeElement?.closest('[role=\"dialog\"]'))"), (
@@ -177,7 +177,7 @@ def t3_pw_profile_cadence_and_lab_silero_comparison(ctx: TestContext) -> None:
     c = new_context(ctx.browser, width=1280, height=800)
     try:
         page = c.new_page()
-        page.add_init_script("() => localStorage.setItem('svara.patient.timing', JSON.stringify({version: 1, waitMs: 2700}))")
+        page.add_init_script("localStorage.setItem('svara.patient.timing', JSON.stringify({version: 1, waitMs: 2700}));")
         stub_transcribe_route(
             page,
             [

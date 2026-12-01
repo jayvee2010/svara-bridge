@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { UserProfile, readUserProfile, saveUserProfile } from "./profile";
 import { SpotlightCard } from "./SpotlightCard";
 import { Magnet } from "./Magnet";
@@ -6,6 +6,7 @@ import { ShinyText } from "./ShinyText";
 import { DecryptedText } from "./DecryptedText";
 import { readTiming, seconds } from "./timing";
 import { voiceToken } from "./personal";
+import { useDialogFocusTrap } from "./modalFocus";
 
 interface OnboardingModalProps {
   isOpen: boolean;
@@ -28,6 +29,9 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const [profile, setProfile] = useState<UserProfile>(() => readUserProfile());
   const waitMs = readTiming();
   const hasVoice = Boolean(voiceToken());
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useDialogFocusTrap(isOpen, dialogRef, onClose);
 
   if (!isOpen) return null;
 
@@ -38,12 +42,11 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
   return (
     <div
+      ref={dialogRef}
       style={{
         position: "fixed",
         inset: 0,
-        backgroundColor: "rgba(0, 56, 55, 0.55)",
-        backdropFilter: "blur(16px)",
-        WebkitBackdropFilter: "blur(16px)",
+        backgroundColor: "var(--surface-overlay)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -60,11 +63,11 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         style={{
           width: "100%",
           maxWidth: "34rem",
-          background: "var(--porcelain)",
+          background: "var(--surface-card)",
           border: "1px solid var(--border-strong)",
-          borderRadius: "24px",
+          borderRadius: "var(--radius-lg)",
           padding: "2rem",
-          boxShadow: "0 28px 70px rgba(0, 56, 55, 0.25)",
+          boxShadow: "var(--shadow-elevated)",
           margin: "auto",
         }}
       >
@@ -88,7 +91,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             <p className="font-editorial" style={{ fontSize: "1.45rem", fontStyle: "italic", color: "var(--text-secondary)", margin: "0 0 0.35rem" }}>
               Your way of speaking deserves to be understood.
             </p>
-            <h1 id="onboarding-title" style={{ fontSize: "1.95rem", margin: "0 0 1rem", color: "var(--emerald-deep)" }}>
+            <h1 id="onboarding-title" style={{ fontSize: "1.95rem", margin: "0 0 1rem", color: "var(--ink-strong)" }}>
               <ShinyText>Welcome to SvaraBridge</ShinyText>
             </h1>
             <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem", lineHeight: 1.65, marginBottom: "1.5rem" }}>
@@ -179,8 +182,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
             <div className="svara-bento-well" style={{ background: "var(--ice-mint)", marginBottom: "1.25rem", padding: "1.15rem" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                <span className="font-mono" style={{ fontSize: "0.72rem", color: "var(--emerald-deep)", fontWeight: 700 }}>CURRENT CADENCE TOLERANCE</span>
-                <span className="font-mono svara-tabular-num" style={{ fontSize: "0.98rem", fontWeight: 700, color: "var(--emerald-deep)" }}>
+                <span className="font-mono" style={{ fontSize: "0.72rem", color: "var(--ink-strong)", fontWeight: 700 }}>CURRENT CADENCE TOLERANCE</span>
+                <span className="font-mono svara-tabular-num" style={{ fontSize: "0.98rem", fontWeight: 700, color: "var(--ink-strong)" }}>
                   {seconds(waitMs)}
                 </span>
               </div>
@@ -255,13 +258,13 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", marginBottom: "1.5rem", textAlign: "left" }}>
               <div className="svara-bento-well">
                 <span className="font-mono" style={{ fontSize: "0.68rem", color: "var(--text-muted)" }}>PAUSE TOLERANCE</span>
-                <p className="svara-tabular-num" style={{ margin: "0.25rem 0 0", fontWeight: 700, fontSize: "0.92rem", color: "var(--emerald-deep)" }}>
+                <p className="svara-tabular-num" style={{ margin: "0.25rem 0 0", fontWeight: 700, fontSize: "0.92rem", color: "var(--ink-strong)" }}>
                   {seconds(waitMs)}
                 </p>
               </div>
               <div className="svara-bento-well">
                 <span className="font-mono" style={{ fontSize: "0.68rem", color: "var(--text-muted)" }}>LANGUAGE</span>
-                <p style={{ margin: "0.25rem 0 0", fontWeight: 700, fontSize: "0.92rem", color: "var(--emerald-deep)" }}>
+                <p style={{ margin: "0.25rem 0 0", fontWeight: 700, fontSize: "0.92rem", color: "var(--ink-strong)" }}>
                   {LANGUAGE_LABELS[profile.preferredLanguage]}
                 </p>
               </div>

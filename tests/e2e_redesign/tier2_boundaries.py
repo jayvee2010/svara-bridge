@@ -266,7 +266,7 @@ def t2_f3_onboarding_modal_no_ai_slop_or_tilt(ctx: TestContext) -> None:
     try:
         page = c.new_page()
         goto_settled(page, f"{ctx.origin}/patient")
-        page.get_by_role("button", name="✧ Guided Tour").click()
+        page.get_by_role("button", name="Guided Tour").click()
         expect(page.locator("[role='dialog']")).to_be_visible()
         hits = audit_no_ai_slop(page) + audit_pointer_sweep_no_3d(page)
         assert not hits, f"AI-slop inside OnboardingModal: {hits}"
@@ -458,7 +458,7 @@ def t2_f5_patient_stale_offer_invalidates_review_checkbox(ctx: TestContext) -> N
     try:
         patient = cp.new_page()
         desk = cd.new_page()
-        stub_transcribe_route(patient, [{"raw_text": "Haan, lekin Monday ko doctor Sharma hain"}])
+        stub_transcribe_route(patient, [{"raw_text": "Paanch baje nahi. Monday shaam chaar baje milega?"}])
         goto_settled(patient, f"{ctx.origin}/patient")
         patient.get_by_role("button", name="Call my clinic").click()
         invite = patient.get_by_role("link", name="Open clinic desk").get_attribute("href")
@@ -538,10 +538,10 @@ def t2_f5_profile_reset_preserves_personal_voice_key(ctx: TestContext) -> None:
     try:
         page = c.new_page()
         page.add_init_script(
-            """() => {
+            """(() => {
               localStorage.setItem('svara.personalVoice.v1', 'keep-voice-sentinel');
               localStorage.setItem('svara.patient.timing', JSON.stringify({version: 1, waitMs: 2700}));
-            }"""
+            })();"""
         )
         goto_settled(page, f"{ctx.origin}/profile")
         expect(page.locator("select").first).to_have_value("2700")
@@ -634,7 +634,7 @@ def t2_f6_mobile_320_modals_fit_viewport(ctx: TestContext) -> None:
     try:
         page = c.new_page()
         goto_settled(page, f"{ctx.origin}/patient")
-        page.get_by_role("button", name="✧ Guided Tour").click()
+        page.get_by_role("button", name="Guided Tour").click()
         for step in range(5):
             dlg = page.locator("[role='dialog']")
             expect(dlg).to_be_visible()
@@ -827,8 +827,7 @@ def t2_f8_mobile_320_more_drawer_reduced_motion(ctx: TestContext) -> None:
     try:
         page = c.new_page()
         goto_settled(page, f"{ctx.origin}/patient")
-        mob_nav = page.locator('nav[aria-label="Mobile Navigation"], nav.svara-mobile-nav')
-        mob_nav.get_by_role("button", name=re.compile(r"More", re.I)).click()
+        page.locator("header").get_by_role("button", name=re.compile(r"More", re.I)).click()
         viols = audit_reduced_motion_css(page)
         assert not viols, f"320px More drawer reduced motion violations: {viols}"
     finally:
@@ -953,7 +952,7 @@ def t2_f10_ws_disconnect_reconnect_replay(ctx: TestContext) -> None:
     try:
         patient = cp.new_page()
         patient.add_init_script(
-            """() => {
+            """(() => {
               const NativeWS = window.WebSocket;
               window.__sockets = [];
               window.WebSocket = class extends NativeWS {
@@ -963,7 +962,7 @@ def t2_f10_ws_disconnect_reconnect_replay(ctx: TestContext) -> None:
                   window.__sockets.push(this);
                 }
               };
-            }"""
+            })();"""
         )
         desk = cd.new_page()
         goto_settled(patient, f"{ctx.origin}/patient")

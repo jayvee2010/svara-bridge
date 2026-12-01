@@ -3,6 +3,7 @@ import { speakQuickText } from "./audio";
 import { PlaybackGate } from "./playbackGate";
 import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
+import { useSwitch } from "./useSwitch";
 
 interface EmergencyTile {
   id: string;
@@ -69,8 +70,10 @@ export const SosView: React.FC = () => {
   const [errorNotice, setErrorNotice] = useState("");
   const [timeStr, setTimeStr] = useState("");
   const [dateStr, setDateStr] = useState("");
+  const [scan, setScan] = useState(false);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const intervalRef = useRef<number | null>(null);
+  useSwitch(scan, 2000);
 
   useEffect(() => {
     const updateTime = () => {
@@ -149,7 +152,7 @@ export const SosView: React.FC = () => {
   return (
     <>
       <Navigation activeRoute="/sos" />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="svara-sos-stage" aria-label="Nightstand Emergency Mode">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1rem" }}>
             <div>
@@ -193,7 +196,7 @@ export const SosView: React.FC = () => {
           <div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "0.85rem", flexWrap: "wrap", gap: "0.5rem" }}>
               <h2 style={{ color: "#FFFFFF", margin: 0 }}>Urgent Bedside Phrases</h2>
-              <span className="font-mono" style={{ fontSize: "0.72rem", color: "var(--ice-mint)" }}>
+              <span className="font-mono" style={{ fontSize: "0.72rem", color: "var(--sos-stage-muted)" }}>
                 TAP TO SPEAK IMMEDIATELY
               </span>
             </div>
@@ -210,7 +213,7 @@ export const SosView: React.FC = () => {
                       <p lang="hi" style={{ margin: 0, fontSize: "1.08rem", fontWeight: 700, color: "#FFFFFF" }}>
                         {tile.hindi}
                       </p>
-                      <p style={{ margin: "0.22rem 0 0", fontSize: "0.84rem", color: "var(--ice-mint)" }}>
+                      <p style={{ margin: "0.22rem 0 0", fontSize: "0.84rem", color: "var(--sos-stage-muted)" }}>
                         {tile.english}
                       </p>
                     </div>
@@ -227,6 +230,18 @@ export const SosView: React.FC = () => {
                 );
               })}
             </div>
+          </div>
+
+          <div style={{ display: "flex", justifyContent: "flex-start" }}>
+            <button
+              type="button"
+              data-scan
+              aria-pressed={scan}
+              onClick={() => setScan(!scan)}
+              className="svara-sos-speak-btn"
+            >
+              {scan ? "Pause scanning" : "Start switch scanning"}
+            </button>
           </div>
         </section>
       </main>

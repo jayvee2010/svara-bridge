@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import FastAPI, Header, Query, Request, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, Header, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import Field, StringConstraints, ValidationError
@@ -311,6 +311,19 @@ def create_app() -> FastAPI:
     @app.get("/desk")
     @app.get("/lab")
     async def front_end():
+        if not (DIST / "index.html").is_file():
+            return Response("Build the web client first.", status_code=503)
+        return FileResponse(DIST / "index.html")
+
+    @app.get("/{full_path:path}")
+    async def front_end_fallback(full_path: str):
+        if (
+            full_path == "api"
+            or full_path.startswith("api/")
+            or full_path == "assets"
+            or full_path.startswith("assets/")
+        ):
+            raise HTTPException(status_code=404, detail="Not found.")
         if not (DIST / "index.html").is_file():
             return Response("Build the web client first.", status_code=503)
         return FileResponse(DIST / "index.html")

@@ -178,7 +178,7 @@ export function VoiceStudio() {
   return (
     <>
       <Navigation activeRoute="/voice" />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         {/* Clinical Emerald Voice Studio Header */}
         <section className="svara-hero-emerald" style={{ textAlign: "center" }}>
           <div>
@@ -207,7 +207,7 @@ export function VoiceStudio() {
         {scene && turns.length > 0 && <section aria-label="Conversation"><h2>Conversation</h2>
           <ol className="history">{turns.map((turn, index) => <li key={index}><strong>{turn.who}</strong><p>{turn.text}</p></li>)}</ol>
         </section>}
-        {stage === "done" && <section><h2>Conversation finished</h2><a data-scan className="button" href="/">Choose another conversation</a></section>}
+        {stage === "done" && <section><h2>Conversation finished</h2><a className="button" href="/">Choose another conversation</a></section>}
         {scene && stage === "reply" && <section><h2>{scene.listener}’s turn</h2>
           <label>Reply on this device<textarea value={reply} maxLength={600} onChange={e => setReply(e.target.value)} /></label>
           <div className="actions"><button data-scan disabled={!reply.trim()} onClick={() => addReply(reply)}>Add reply</button>
@@ -250,7 +250,7 @@ export function VoiceStudio() {
 
               {files.length > 0 && (
                 <div className="svara-bento-well">
-                  <span className="font-mono" style={{ fontSize: "0.75rem", color: "var(--emerald-deep)" }}>
+                  <span className="font-mono" style={{ fontSize: "0.75rem", color: "var(--ink-strong)" }}>
                     {files.length} {files.length === 1 ? "recording" : "recordings"} selected: {files.map(f => f.name).join(", ")}
                   </span>
                 </div>
@@ -497,7 +497,7 @@ export function VoiceStudio() {
                   </p>
                   <div className="actions">
                     <button
-                      className="primary"
+                      className="btn-danger"
                       disabled={locked}
                       onClick={() => void work("Deleting…", async () => {
                         await api("/api/voice/profile", { method: "DELETE", headers: voiceHeaders(token) });

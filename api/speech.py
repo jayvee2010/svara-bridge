@@ -115,6 +115,7 @@ class Speech:
         self._whisper_model = None
         self._whisper_repo: str | None = None
         self._whisper_device = "cpu"
+        self._freellmapi_offline_until = 0.0
 
     def _local_whisper_repo(self) -> str | None:
         if self._whisper_repo:
@@ -127,11 +128,19 @@ class Speech:
     async def _probe_freellmapi(self) -> bool:
         if not (self.freellmapi_origin and self.freellmapi_key):
             return False
+        if time.monotonic() < self._freellmapi_offline_until:
+            return False
         try:
-            async with httpx.AsyncClient(timeout=0.8, trust_env=False) as client:
+            connect_s = 0.35 if ("127.0.0.1" in self.freellmapi_origin or "localhost" in self.freellmapi_origin) else 1.5
+            timeout = httpx.Timeout(2.0, connect=connect_s)
+            async with httpx.AsyncClient(timeout=timeout, trust_env=False) as client:
                 response = await client.get(f"{self.freellmapi_origin}/readyz")
-                return response.is_success
+                if response.is_success:
+                    self._freellmapi_offline_until = 0.0
+                    return True
+                return False
         except httpx.HTTPError:
+            self._freellmapi_offline_until = time.monotonic() + 15.0
             return False
 
     async def health(self) -> dict:
@@ -290,9 +299,11 @@ class Speech:
             except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
                 raise RoomError("asr_unavailable", "Recognition failed. Retry or use a saved phrase.", 503) from exc
 
-        if self.freellmapi_origin and self.freellmapi_key:
+        if self.freellmapi_origin and self.freellmapi_key and time.monotonic() >= self._freellmapi_offline_until:
             try:
-                async with httpx.AsyncClient(timeout=30.0, trust_env=False) as client:
+                connect_s = 0.35 if ("127.0.0.1" in self.freellmapi_origin or "localhost" in self.freellmapi_origin) else 2.5
+                timeout = httpx.Timeout(30.0, connect=connect_s)
+                async with httpx.AsyncClient(timeout=timeout, trust_env=False) as client:
                     response = await client.post(
                         f"{self.freellmapi_origin}/v1/audio/transcriptions",
                         headers={"Authorization": f"Bearer {self.freellmapi_key}"},
@@ -306,12 +317,15 @@ class Speech:
                         files={"file": ("turn.wav", audio.wav, "audio/wav")},
                     )
                     if response.is_success:
+                        self._freellmapi_offline_until = 0.0
                         text = response.json().get("text")
                         if isinstance(text, str):
                             provider = response.headers.get("X-Provider", "freellmapi")
                             model_id = response.headers.get("X-Model", "whisper-large-v3-turbo")
                             self.last_asr_engine = f"{provider}/{model_id}"
                             return text.strip()[:2000]
+            except (httpx.ConnectError, httpx.ConnectTimeout):
+                self._freellmapi_offline_until = time.monotonic() + 15.0
             except (httpx.HTTPError, ValueError, KeyError, TypeError):
                 pass
 

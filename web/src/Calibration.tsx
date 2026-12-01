@@ -116,9 +116,9 @@ export function Calibration({ onApply, onExit }: { onApply: (wait: number) => vo
           <div className="svara-kicker-row">
             <span className="font-mono svara-kicker-label">CADENCE CALIBRATION</span>
           </div>
-          <h2 style={{ margin: 0 }}>Find my pause time</h2>
+          <h1 style={{ margin: 0 }}>Find my pause time</h1>
         </div>
-        <span className="font-mono" style={{ fontSize: "0.75rem", color: "var(--emerald-deep)", fontWeight: 700 }}>
+        <span className="font-mono" style={{ fontSize: "0.75rem", color: "var(--ink-strong)", fontWeight: 700 }}>
           {samples.length} / 3 PHRASES
         </span>
       </div>
@@ -126,7 +126,14 @@ export function Calibration({ onApply, onExit }: { onApply: (wait: number) => vo
         Say three short phrases at your own pace. Use the examples or your own words. Audio is measured privately in this browser and discarded.
       </p>
 
-      <div style={{ display: "flex", gap: "0.5rem", margin: "1.1rem 0" }}>
+      <div
+        role="progressbar"
+        aria-label="Calibration phrases recorded"
+        aria-valuemin={0}
+        aria-valuemax={phrases.length}
+        aria-valuenow={samples.length}
+        style={{ display: "flex", gap: "0.5rem", margin: "1.1rem 0" }}
+      >
         {[0, 1, 2].map(idx => (
           <div
             key={idx}
@@ -134,7 +141,7 @@ export function Calibration({ onApply, onExit }: { onApply: (wait: number) => vo
               flex: 1,
               height: "7px",
               borderRadius: "9999px",
-              background: idx < samples.length ? "var(--emerald-deep)" : "var(--mist)",
+              background: idx < samples.length ? "var(--action-primary-bg)" : "var(--mist)",
               border: "1px solid var(--border-subtle)",
               transition: "background var(--duration-medium) var(--ease-out)",
             }}
@@ -192,7 +199,7 @@ export function Calibration({ onApply, onExit }: { onApply: (wait: number) => vo
         >
           {wait !== null ? (
             <>
-              <p style={{ fontSize: "1.05rem", color: "var(--emerald-deep)", margin: "0 0 1rem" }}>
+              <p style={{ fontSize: "1.05rem", color: "var(--ink-strong)", margin: "0 0 1rem" }}>
                 Suggested wait after speech ends: <strong className="font-mono">{seconds(wait)}</strong>.
               </p>
               <Magnet>
@@ -202,7 +209,7 @@ export function Calibration({ onApply, onExit }: { onApply: (wait: number) => vo
               </Magnet>
             </>
           ) : (
-            <p style={{ margin: 0, color: "var(--emerald-deep)" }}>
+            <p style={{ margin: 0, color: "var(--ink-strong)" }}>
               More pauses between words are needed to estimate your timing. Try again or keep your current setting.
             </p>
           )}

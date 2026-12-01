@@ -53,8 +53,8 @@ def t4_sc1_bilingual_patient_desk_clinic_session(ctx: TestContext) -> None:
         expect(desk.get_by_text("Connected.", exact=True)).to_be_visible(timeout=5000)
         assert not urlsplit(desk.url).fragment
 
-        desk.get_by_label("Date").fill("2026-12-03")
-        desk.get_by_label("Time in India").fill("15:30")
+        desk.get_by_label("Date").fill("2026-12-04")
+        desk.get_by_label("Time in India").fill("17:00")
         desk.get_by_role("button", name="Send offer").click()
         expect(patient.get_by_text("Offer open", exact=True)).to_be_visible()
 
@@ -161,10 +161,10 @@ def t4_sc4_profile_cadence_lexicon_persistence_reset(ctx: TestContext) -> None:
         )
         page.reload(wait_until="networkidle")
         expect(page.locator("select").first).to_have_value("2700")
-        expect(page.get_by_text(re.compile(r"2\.7\s*s"))).to_be_visible()
+        expect(page.get_by_text(re.compile(r"2\.7\s*s")).first).to_be_visible()
 
         page.get_by_role("button", name="+ Add term").click()
-        page.locator("input:visible").last.fill("Dr. Verma")
+        page.get_by_label("Term or Name").fill("Dr. Verma")
         page.get_by_role("button", name="Save term").click()
         page.reload(wait_until="networkidle")
         expect(page.get_by_text("Dr. Verma")).to_be_visible()

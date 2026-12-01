@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   SavedPhrase,
   readSavedPhrases,
@@ -13,6 +13,8 @@ import { ShinyText } from "./ShinyText";
 import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
 import type { PlaybackGate } from "./playbackGate";
+import { useSwitch } from "./useSwitch";
+import { useDialogFocusTrap } from "./modalFocus";
 
 interface PhraseLibraryProps {
   onSelectPhrase?: (text: string) => void;
@@ -24,7 +26,7 @@ const categoryBadgeStyle: React.CSSProperties = {
   display: "inline-block",
   fontSize: "0.68rem",
   fontWeight: 700,
-  color: "var(--emerald-deep)",
+  color: "var(--ink-strong)",
   background: "var(--ice-mint)",
   border: "1px solid var(--border-strong)",
   borderRadius: "9999px",
@@ -45,9 +47,14 @@ export const PhraseLibrary: React.FC<PhraseLibraryProps> = ({
   const [newCategory, setNewCategory] = useState<SavedPhrase["category"]>("Everyday");
   const [newTranslation, setNewTranslation] = useState("");
   const [showAdd, setShowAdd] = useState(false);
+  const [scan, setScan] = useState(false);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [errorNotice, setErrorNotice] = useState("");
+  const addDialogRef = useRef<HTMLDivElement>(null);
+
+  useSwitch(standalone && scan, 2000);
+  useDialogFocusTrap(showAdd, addDialogRef, () => setShowAdd(false));
 
   const categories = ["All", "Favorites", "Everyday", "Healthcare", "Assistance", "Questions", "Personal"];
 
@@ -98,7 +105,7 @@ export const PhraseLibrary: React.FC<PhraseLibraryProps> = ({
   };
 
   const content = (
-    <main>
+    <main id={standalone ? "main-content" : undefined} tabIndex={standalone ? -1 : undefined}>
       <div className="svara-page-header">
         <div>
           <div className="svara-kicker-row">
@@ -126,51 +133,91 @@ export const PhraseLibrary: React.FC<PhraseLibraryProps> = ({
       {errorNotice && <p role="alert">{errorNotice}</p>}
 
       {showAdd && (
-        <SpotlightCard bracket style={{ background: "var(--porcelain)", padding: "1.5rem" }}>
-          <h2 style={{ margin: "0 0 1rem" }}>Create a personal phrase</h2>
-          <form onSubmit={handleAdd}>
-            <label>
-              Phrase in Hindi, Hinglish, or English
-              <input
-                type="text"
-                required
-                value={newText}
-                onChange={e => setNewText(e.target.value)}
-                placeholder="उदा. मुझे थोड़ा पानी चाहिए।"
-              />
-            </label>
-
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "1rem" }}>
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            backgroundColor: "var(--surface-overlay)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 9995,
+            padding: "1rem",
+            overflowY: "auto",
+          }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="add-phrase-title"
+          ref={addDialogRef}
+        >
+          <SpotlightCard
+            bracket
+            style={{
+              width: "100%",
+              maxWidth: "34rem",
+              background: "var(--surface-card)",
+              border: "1px solid var(--border-strong)",
+              borderRadius: "var(--radius-lg)",
+              padding: "1.5rem",
+              boxShadow: "var(--shadow-elevated)",
+              margin: "auto",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", marginBottom: "1rem" }}>
+              <h2 id="add-phrase-title" style={{ margin: 0 }}>Create a personal phrase</h2>
+              <button
+                type="button"
+                className="svara-icon-btn"
+                aria-label="Close"
+                onClick={() => setShowAdd(false)}
+              >
+                ✕
+              </button>
+            </div>
+            <form onSubmit={handleAdd}>
               <label>
-                Category
-                <select value={newCategory} onChange={e => setNewCategory(e.target.value as any)}>
-                  <option value="Everyday">Everyday</option>
-                  <option value="Healthcare">Healthcare</option>
-                  <option value="Assistance">Assistance</option>
-                  <option value="Questions">Questions</option>
-                  <option value="Personal">Personal</option>
-                </select>
-              </label>
-
-              <label>
-                Meaning / Translation (optional)
+                Phrase in Hindi, Hinglish, or English
                 <input
                   type="text"
-                  value={newTranslation}
-                  onChange={e => setNewTranslation(e.target.value)}
-                  placeholder="e.g. I need some water."
+                  required
+                  value={newText}
+                  onChange={e => setNewText(e.target.value)}
+                  placeholder="उदा. मुझे थोड़ा पानी चाहिए।"
                 />
               </label>
-            </div>
 
-            <div className="actions">
-              <Magnet>
-                <button type="submit" className="primary">Save to library</button>
-              </Magnet>
-              <button type="button" onClick={() => setShowAdd(false)}>Cancel</button>
-            </div>
-          </form>
-        </SpotlightCard>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "1rem" }}>
+                <label>
+                  Category
+                  <select value={newCategory} onChange={e => setNewCategory(e.target.value as any)}>
+                    <option value="Everyday">Everyday</option>
+                    <option value="Healthcare">Healthcare</option>
+                    <option value="Assistance">Assistance</option>
+                    <option value="Questions">Questions</option>
+                    <option value="Personal">Personal</option>
+                  </select>
+                </label>
+
+                <label>
+                  Meaning / Translation (optional)
+                  <input
+                    type="text"
+                    value={newTranslation}
+                    onChange={e => setNewTranslation(e.target.value)}
+                    placeholder="e.g. I need some water."
+                  />
+                </label>
+              </div>
+
+              <div className="actions">
+                <Magnet>
+                  <button type="submit" className="primary">Save to library</button>
+                </Magnet>
+                <button type="button" onClick={() => setShowAdd(false)}>Cancel</button>
+              </div>
+            </form>
+          </SpotlightCard>
+        </div>
       )}
 
       <div style={{ display: "grid", gap: "0.9rem" }}>
@@ -225,7 +272,7 @@ export const PhraseLibrary: React.FC<PhraseLibraryProps> = ({
                       aria-label={phrase.favorite ? "Unmark favorite" : "Mark favorite"}
                       className="svara-icon-btn"
                       style={{
-                        color: phrase.favorite ? "var(--coral)" : "var(--text-muted)",
+                        color: phrase.favorite ? "var(--sos-text)" : "var(--text-muted)",
                         fontSize: "1.2rem",
                       }}
                     >
@@ -293,6 +340,14 @@ export const PhraseLibrary: React.FC<PhraseLibraryProps> = ({
           })
         )}
       </div>
+
+      {standalone && (
+        <div className="actions">
+          <button type="button" data-scan aria-pressed={scan} onClick={() => setScan(!scan)}>
+            {scan ? "Pause scanning" : "Start switch scanning"}
+          </button>
+        </div>
+      )}
     </main>
   );
 

@@ -6,6 +6,7 @@ import { Footer } from "./Footer";
 import { SpotlightCard } from "./SpotlightCard";
 import { Magnet } from "./Magnet";
 import { ShinyText } from "./ShinyText";
+import { useSwitch } from "./useSwitch";
 
 interface DeckPhrase {
   id: string;
@@ -65,7 +66,9 @@ export const DecksView: React.FC = () => {
   const [bodyPart, setBodyPart] = useState(BODY_PARTS[0]);
   const [severity, setSeverity] = useState<number>(3);
   const [sensation, setSensation] = useState(SENSATIONS[0]);
+  const [scan, setScan] = useState(false);
 
+  useSwitch(scan, 2000);
   useEffect(() => () => gate.dispose(), [gate]);
 
   const severityHi =
@@ -106,7 +109,7 @@ export const DecksView: React.FC = () => {
   return (
     <>
       <Navigation activeRoute="/decks" />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <div className="svara-page-header">
           <div>
             <div className="svara-kicker-row">
@@ -117,7 +120,7 @@ export const DecksView: React.FC = () => {
               Two-tap symptom communication and everyday Hindi phrases for home, transit, pharmacy, and caregiver support.
             </p>
           </div>
-          <a href="/sos" className="svara-sos-nav-cta" data-scan>
+          <a href="/sos" className="svara-sos-nav-cta">
             <span>Open Nightstand SOS</span>
           </a>
         </div>
@@ -163,7 +166,7 @@ export const DecksView: React.FC = () => {
 
             <div style={{ display: "grid", gap: "1rem" }}>
               <div>
-                <span className="font-mono" style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--emerald-deep)", display: "block", marginBottom: "0.4rem" }}>
+                <span className="font-mono" style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--ink-strong)", display: "block", marginBottom: "0.4rem" }}>
                   1. LOCATION
                 </span>
                 <div className="svara-chip-grid">
@@ -183,7 +186,7 @@ export const DecksView: React.FC = () => {
               </div>
 
               <div>
-                <span className="font-mono" style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--emerald-deep)", display: "block", marginBottom: "0.4rem" }}>
+                <span className="font-mono" style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--ink-strong)", display: "block", marginBottom: "0.4rem" }}>
                   2. INTENSITY (1–5) &amp; SENSATION
                 </span>
                 <div className="svara-chip-grid" style={{ marginBottom: "0.6rem" }}>
@@ -217,7 +220,7 @@ export const DecksView: React.FC = () => {
               </div>
 
               <div className="sentence" style={{ margin: "0.25rem 0" }}>
-                <p lang="hi" style={{ margin: 0, fontSize: "1.2rem", fontWeight: 700, color: "var(--emerald-deep)" }}>
+                <p lang="hi" style={{ margin: 0, fontSize: "1.2rem", fontWeight: 700, color: "var(--ink-strong)" }}>
                   {generatedPainSentence}
                 </p>
                 <p style={{ margin: "0.3rem 0 0", fontSize: "0.85rem", color: "var(--text-secondary)" }}>
@@ -260,7 +263,7 @@ export const DecksView: React.FC = () => {
                   <SpotlightCard key={phrase.id} as="article" bento bracket style={{ height: "100%" }}>
                     <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", height: "100%" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <span className="font-mono" style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--emerald-deep)", background: "var(--mist)", padding: "0.2rem 0.6rem", borderRadius: "9999px" }}>
+                        <span className="font-mono" style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--ink-strong)", background: "var(--mist)", padding: "0.2rem 0.6rem", borderRadius: "9999px" }}>
                           {phrase.category}
                         </span>
                         <span style={{ fontSize: "1.3rem", lineHeight: 1 }} aria-hidden="true">{phrase.icon}</span>
@@ -301,6 +304,12 @@ export const DecksView: React.FC = () => {
             </div>
           </section>
         )}
+
+        <div className="actions">
+          <button type="button" data-scan aria-pressed={scan} onClick={() => setScan(!scan)}>
+            {scan ? "Pause scanning" : "Start switch scanning"}
+          </button>
+        </div>
       </main>
       <Footer />
     </>

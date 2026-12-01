@@ -208,11 +208,15 @@ def t1_f2_root_and_patient_render_clean(ctx: TestContext) -> None:
         page.on("pageerror", lambda e: pe.append(str(e)))
         page.on("console", lambda m: ce.append(m.text) if m.type == "error" else None)
         page.on("response", lambda r: bad.append((r.status, r.url)) if r.status >= 500 else None)
-        for route in ("/", "/patient"):
-            goto_settled(page, f"{ctx.origin}{route}")
-            expect(page.locator("#root")).not_to_be_empty()
-            expect(page.locator("button.svara-visual-stage")).to_be_visible()
-            expect(page.locator('nav a[aria-current="page"]').first).to_be_visible()
+        goto_settled(page, f"{ctx.origin}/")
+        expect(page.locator("#root")).not_to_be_empty()
+        expect(page.get_by_role("heading", name="Where would you like to talk?")).to_be_visible()
+        expect(page.get_by_role("link", name=re.compile(r"At the clinic"))).to_be_visible()
+
+        goto_settled(page, f"{ctx.origin}/patient")
+        expect(page.locator("#root")).not_to_be_empty()
+        expect(page.locator("button.svara-visual-stage")).to_be_visible()
+        expect(page.locator('nav a[aria-current="page"]').first).to_be_visible()
         assert_clean_errors(pe, ce, bad, "/ and /patient")
     finally:
         c.close()
@@ -288,14 +292,16 @@ def t1_f2_desktop_nav_traversal_all_routes(ctx: TestContext) -> None:
         page = c.new_page()
         goto_settled(page, f"{ctx.origin}/patient")
         nav = page.locator('nav[aria-label="Main Navigation"]')
+        header = page.locator("header")
         expect(nav).to_be_visible()
         for route in ("/phrases", "/decks", "/voice", "/profile", "/desk", "/lab", "/sos", "/patient"):
-            link = nav.locator(f'a[href="{route}"]').first
+            container = header if route == "/sos" else nav
+            link = container.locator(f'a[href="{route}"]').first
             expect(link).to_be_visible()
             link.click()
             page.wait_for_timeout(120)
             assert urlsplit(page.url).path == route, f"Expected pathname {route}, got {page.url}"
-            expect(nav.locator(f'a[href="{route}"][aria-current="page"]')).to_have_count(1)
+            expect(container.locator(f'a[href="{route}"][aria-current="page"]')).to_have_count(1)
     finally:
         c.close()
 
@@ -437,7 +443,7 @@ def t1_f4_sos_nav_and_stage_ctas_crimson_separated(ctx: TestContext) -> None:
         primary_rgb = element_bg_rgb(page.get_by_role("button", name="Call my clinic"))
         primary_h, _, _ = rgb_to_hsl_deg(*primary_rgb)
 
-        sos_nav = page.locator('nav[aria-label="Main Navigation"] a[href="/sos"]').first
+        sos_nav = page.locator('header a[href="/sos"]').first
         expect(sos_nav).to_be_visible()
         sos_nav_rgb = element_bg_rgb(sos_nav)
         assert is_crimson_hue(sos_nav_rgb), f"Nav SOS link expected Crimson, got RGB={sos_nav_rgb}"
@@ -672,8 +678,7 @@ def t1_f6_mobile_more_menu_reaches_secondary_routes_320(ctx: TestContext) -> Non
     try:
         page = c.new_page()
         goto_settled(page, f"{ctx.origin}/patient")
-        mob_nav = page.locator('nav[aria-label="Mobile Navigation"], nav.svara-mobile-nav')
-        more_btn = mob_nav.get_by_role("button", name=re.compile(r"More", re.I))
+        more_btn = page.locator("header").get_by_role("button", name=re.compile(r"More", re.I))
         expect(more_btn).to_be_visible()
         more_btn.click()
         page.wait_for_timeout(120)
@@ -873,7 +878,7 @@ def t1_f8_onboarding_and_private_review_reduced_motion(ctx: TestContext) -> None
     try:
         page = c.new_page()
         goto_settled(page, f"{ctx.origin}/patient")
-        page.get_by_role("button", name="✧ Guided Tour").click()
+        page.get_by_role("button", name="Guided Tour").click()
         expect(page.locator("[role='dialog']")).to_be_visible()
         viols = audit_reduced_motion_css(page)
         assert not viols, f"Onboarding dialog animations under reduced motion: {viols}"
@@ -973,7 +978,7 @@ def t1_f9_onboarding_and_phrases_modal_keyboard_escape(ctx: TestContext) -> None
     try:
         page = c.new_page()
         goto_settled(page, f"{ctx.origin}/patient")
-        tour_btn = page.get_by_role("button", name="✧ Guided Tour")
+        tour_btn = page.get_by_role("button", name="Guided Tour")
         tour_btn.focus()
         page.keyboard.press("Enter")
         dialog = page.locator("[role='dialog'][aria-modal='true']")
@@ -1002,7 +1007,7 @@ def t1_f10_quick_dock_bilingual_tts_stubbed(ctx: TestContext) -> None:
         page.wait_for_timeout(300)
         expect(page.get_by_role("alert")).to_have_count(0)
         page.get_by_role("button", name="Metrics").click()
-        expect(page.get_by_text(re.compile(r"\d+\s*ms"))).to_be_visible()
+        expect(page.get_by_text(re.compile(r"\d+\s*ms")).first).to_be_visible()
     finally:
         c.close()
 

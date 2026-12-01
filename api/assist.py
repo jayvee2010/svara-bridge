@@ -79,19 +79,22 @@ class Assist:
         self.freellmapi_model = os.environ.get("SVARA_FREELLMAPI_MODEL", "auto")
         self.ollama_origin = os.environ.get("SVARA_OLLAMA_ORIGIN", "").rstrip("/")
         self.ollama_model = os.environ.get("SVARA_OLLAMA_MODEL", "llama3.1:latest")
+        self._freellmapi_offline_until = 0.0
 
     async def health(self) -> tuple[str, str]:
-        if self.freellmapi_origin and self.freellmapi_key:
+        if self.freellmapi_origin and self.freellmapi_key and time.monotonic() >= self._freellmapi_offline_until:
             try:
-                async with httpx.AsyncClient(timeout=0.8, trust_env=False) as client:
+                connect_s = 0.35 if ("127.0.0.1" in self.freellmapi_origin or "localhost" in self.freellmapi_origin) else 1.5
+                async with httpx.AsyncClient(timeout=httpx.Timeout(1.5, connect=connect_s), trust_env=False) as client:
                     resp = await client.get(f"{self.freellmapi_origin}/readyz")
                     if resp.is_success:
+                        self._freellmapi_offline_until = 0.0
                         return "ready", f"freellmapi ({self.freellmapi_model})"
             except httpx.HTTPError:
-                pass
+                self._freellmapi_offline_until = time.monotonic() + 15.0
         if self.ollama_origin:
             try:
-                async with httpx.AsyncClient(timeout=0.8, trust_env=False) as client:
+                async with httpx.AsyncClient(timeout=httpx.Timeout(1.5, connect=0.35), trust_env=False) as client:
                     resp = await client.get(f"{self.ollama_origin}/api/tags")
                     if resp.is_success:
                         return "ready", f"ollama ({self.ollama_model})"
@@ -104,9 +107,10 @@ class Assist:
             {"role": "system", "content": system},
             {"role": "user", "content": user},
         ]
-        if self.freellmapi_origin and self.freellmapi_key:
+        if self.freellmapi_origin and self.freellmapi_key and time.monotonic() >= self._freellmapi_offline_until:
             try:
-                async with httpx.AsyncClient(timeout=12.0, trust_env=False) as client:
+                connect_s = 0.35 if ("127.0.0.1" in self.freellmapi_origin or "localhost" in self.freellmapi_origin) else 2.5
+                async with httpx.AsyncClient(timeout=httpx.Timeout(12.0, connect=connect_s), trust_env=False) as client:
                     resp = await client.post(
                         f"{self.freellmapi_origin}/v1/chat/completions",
                         headers={"Authorization": f"Bearer {self.freellmapi_key}"},
@@ -118,11 +122,14 @@ class Assist:
                         },
                     )
                     if resp.is_success:
+                        self._freellmapi_offline_until = 0.0
                         data = resp.json()
                         content = data["choices"][0]["message"]["content"]
                         model_used = data.get("model", self.freellmapi_model)
                         if isinstance(content, str) and content.strip():
                             return content.strip(), f"freellmapi ({model_used})"
+            except (httpx.ConnectError, httpx.ConnectTimeout):
+                self._freellmapi_offline_until = time.monotonic() + 15.0
             except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError):
                 pass
 

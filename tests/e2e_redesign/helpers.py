@@ -177,26 +177,32 @@ def stub_assist_route(
 ) -> None:
     """Stub /api/assist?* deterministically for clarity-assist & quick-reply tests."""
     default_replies = replies or [
-        {"hi": "सोमवार शाम 4 बजे ठीक है।", "en": "Monday 4 PM works."},
-        {"hi": "कृपया समय दोहराएं।", "en": "Please repeat the time."},
+        {"label": "Accept slot", "text": "सोमवार शाम 4 बजे ठीक है।", "intent_hint": "Accept"},
+        {"label": "Ask to repeat", "text": "कृपया समय दोहराएं।", "intent_hint": "Clarify"},
     ]
 
     def _fulfill(route: Any) -> None:
-        query = parse_qs(urlsplit(route.request.url).query)
-        mode = query.get("mode", ["repair"])[0]
+        mode = "repair"
+        try:
+            body = route.request.post_data_json
+            if isinstance(body, dict) and isinstance(body.get("mode"), str):
+                mode = body["mode"]
+        except Exception:
+            query = parse_qs(urlsplit(route.request.url).query)
+            mode = query.get("mode", ["repair"])[0]
         if mode == "replies":
-            route.fulfill(json={"replies": default_replies, "source": "stub"})
+            route.fulfill(json={"replies": default_replies, "engine": "stub", "latency_ms": 12})
         else:
             route.fulfill(
                 json={
                     "repaired": repaired_text,
-                    "original": "",
-                    "source": "stub",
-                    "notes": "Deterministic stub repair",
+                    "note": "Deterministic stub repair",
+                    "engine": "stub",
+                    "latency_ms": 12,
                 }
             )
 
-    page.route("**/api/assist?*", _fulfill)
+    page.route("**/api/assist*", _fulfill)
 
 
 def stub_transcribe_route(page: Page, script: list[dict[str, Any] | None]) -> None:

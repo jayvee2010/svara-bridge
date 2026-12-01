@@ -93,10 +93,10 @@ export function Comparison({ asrReady }: { asrReady: boolean }) {
         </div>
 
         <div className="svara-bento-well" style={{ background: "var(--ice-mint)", borderColor: "var(--border-strong)" }}>
-          <span className="font-mono" style={{ fontSize: "0.7rem", color: "var(--emerald-deep)", textTransform: "uppercase", fontWeight: 700 }}>
+          <span className="font-mono" style={{ fontSize: "0.7rem", color: "var(--ink-strong)", textTransform: "uppercase", fontWeight: 700 }}>
             Adaptive pause window
           </span>
-          <h3 style={{ margin: "0.2rem 0 0.35rem", fontSize: "1rem", color: "var(--emerald-deep)" }}>
+          <h3 style={{ margin: "0.2rem 0 0.35rem", fontSize: "1rem", color: "var(--ink-strong)" }}>
             SvaraBridge
           </h3>
           <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--text-primary)" }}>
@@ -159,7 +159,7 @@ export function Comparison({ asrReady }: { asrReady: boolean }) {
                     style={{
                       display: "block",
                       fontSize: "0.68rem",
-                      color: run.label === "Fixed 800 ms" ? "var(--coral)" : "var(--emerald-deep)",
+                      color: run.label === "Fixed 800 ms" ? "var(--sos-text)" : "var(--ink-strong)",
                       textTransform: "uppercase",
                       fontWeight: 700,
                       marginBottom: "0.15rem",
@@ -174,7 +174,7 @@ export function Comparison({ asrReady }: { asrReady: boolean }) {
                   style={{
                     fontSize: "0.75rem",
                     fontWeight: 700,
-                    color: "var(--emerald-deep)",
+                    color: "var(--ink-strong)",
                     background: "var(--ice-mint)",
                     border: "1px solid var(--border-strong)",
                     padding: "0.22rem 0.65rem",

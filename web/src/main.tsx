@@ -35,6 +35,7 @@ import { DecksView } from "./DecksView";
 import { SosView } from "./SosView";
 import { ProfileView } from "./ProfileView";
 import { OnboardingModal } from "./OnboardingModal";
+import { useDialogFocusTrap } from "./modalFocus";
 import "./style.css";
 
 const SAMPLE_SLOT = slot("2026-12-04", "17:00");
@@ -207,7 +208,7 @@ function HistoryList({ items, role, disabled, play }: {
                 className="font-mono"
                 style={{
                   ...mintBadgeStyle,
-                  color: "var(--emerald-deep)",
+                  color: "var(--ink-strong)",
                   padding: "0.24rem 0.65rem",
                   width: "fit-content",
                   letterSpacing: "0.04em",
@@ -316,7 +317,7 @@ function Desk() {
   return (
     <>
       <Navigation activeRoute="/desk" />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <div className="svara-page-header">
           <div>
             <div className="svara-kicker-row">
@@ -473,6 +474,7 @@ function Patient() {
   const standaloneRoom = useRef<Credentials | null>(null);
   const reviewRef = useRef<HTMLDivElement | null>(null);
   const alertRef = useRef<HTMLParagraphElement | null>(null);
+  const phrasesDialogRef = useRef<HTMLDivElement | null>(null);
   const lastDraftId = useRef<string | null>(null);
   const captureTiming = useRef<{ startedAt: number; playbackEndedAt: number }>({ startedAt: 0, playbackEndedAt: -Infinity });
   const activeDraft = useRef(draft);
@@ -493,6 +495,13 @@ function Patient() {
   const [aiRepair, setAiRepair] = useState<{ repaired: string; note: string; engine: string } | null>(null);
   const [aiReplies, setAiReplies] = useState<{ items: AssistReplySuggestion[]; engine: string } | null>(null);
 
+  const closePhrasesModal = () => {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    gate.endPlayback();
+    setShowPhrases(false);
+  };
+
+  useDialogFocusTrap(showPhrases, phrasesDialogRef, closePhrasesModal);
   useEffect(() => gate.subscribe(setGateStatus), [gate]);
 
   useEffect(() => {
@@ -887,9 +896,13 @@ function Patient() {
           vocabulary: readVocabulary().map(v => v.term),
         }),
       });
-      const data = await response.json() as { repaired: string; note: string; engine: string };
+      const data = await response.json() as { repaired: string; note?: string; engine?: string };
       if (activeDraft.current?.eventId !== draft.eventId || activeOffer.current?.offer_id !== current?.offer_id) return;
-      setAiRepair({ repaired: data.repaired, note: data.note, engine: data.engine });
+      setAiRepair({
+        repaired: data.repaired,
+        note: data.note ?? "Clarified privately.",
+        engine: data.engine ?? "local",
+      });
     } catch (error) {
       setNotice(errorMessage(error));
     } finally {
@@ -914,9 +927,9 @@ function Patient() {
           vocabulary: readVocabulary().map(v => v.term),
         }),
       });
-      const data = await response.json() as { replies: AssistReplySuggestion[]; engine: string };
+      const data = await response.json() as { replies: AssistReplySuggestion[]; engine?: string };
       if (activeDraft.current?.eventId !== draft?.eventId || activeOffer.current?.offer_id !== current?.offer_id) return;
-      setAiReplies({ items: data.replies, engine: data.engine });
+      setAiReplies({ items: data.replies, engine: data.engine ?? "local" });
     } catch (error) {
       setNotice(errorMessage(error));
     } finally {
@@ -947,7 +960,7 @@ function Patient() {
     return (
       <>
         <Navigation activeRoute="/patient" />
-        <main>
+        <main id="main-content" tabIndex={-1}>
           <Calibration onApply={applyWait} onExit={() => setCalibrating(false)} />
         </main>
         <Footer />
@@ -958,7 +971,7 @@ function Patient() {
   return (
     <>
       <Navigation activeRoute="/patient" />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="svara-hero-emerald" aria-label="Voice Relay Command Stage">
           <div className="svara-hero-content">
             <div className="svara-hero-top-row">
@@ -1141,8 +1154,8 @@ function Patient() {
                 {aiReplies && (
                   <div className="svara-bento-well" style={{ textAlign: "left", marginTop: "0.75rem" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", marginBottom: "0.5rem" }}>
-                      <span className="font-mono" style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--emerald-deep)" }}>
-                        CONTEXTUAL DRAFT SUGGESTIONS · {aiReplies.engine.toUpperCase()}
+                      <span className="font-mono" style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--ink-strong)" }}>
+                        CONTEXTUAL DRAFT SUGGESTIONS · {(aiReplies.engine ?? "local").toUpperCase()}
                       </span>
                       <button type="button" className="svara-text-btn" onClick={() => setAiReplies(null)}>Hide</button>
                     </div>
@@ -1158,7 +1171,7 @@ function Patient() {
                           }}
                           style={{ flexDirection: "column", alignItems: "flex-start", textAlign: "left", padding: "0.65rem 0.9rem" }}
                         >
-                          <span className="font-mono" style={{ fontSize: "0.66rem", color: "var(--teal-cyan)" }}>{item.label}</span>
+                          <span className="font-mono" style={{ fontSize: "0.66rem", color: "var(--accent-text)" }}>{item.label}</span>
                           <span lang="hi" style={{ fontSize: "0.9rem" }}>{item.text}</span>
                         </button>
                       ))}
@@ -1387,10 +1400,10 @@ function Patient() {
                 </button>
                 {aiRepair && (
                   <div className="svara-bento-well" style={{ marginTop: "0.65rem", borderColor: "var(--border-strong)", background: "var(--ice-mint)" }}>
-                    <div className="font-mono" style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--emerald-deep)", marginBottom: "0.35rem" }}>
-                      PRIVATE CLARITY SUGGESTION · {aiRepair.engine.toUpperCase()}
+                    <div className="font-mono" style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--ink-strong)", marginBottom: "0.35rem" }}>
+                      PRIVATE CLARITY SUGGESTION · {(aiRepair.engine ?? "local").toUpperCase()}
                     </div>
-                    <p lang="hi" style={{ margin: "0 0 0.25rem", fontWeight: 700, color: "var(--emerald-deep)", fontSize: "1.05rem" }}>
+                    <p lang="hi" style={{ margin: "0 0 0.25rem", fontWeight: 700, color: "var(--ink-strong)", fontSize: "1.05rem" }}>
                       {aiRepair.repaired}
                     </p>
                     <p style={{ margin: "0 0 0.65rem", fontSize: "0.82rem", color: "var(--text-primary)" }}>{aiRepair.note}</p>
@@ -1478,7 +1491,7 @@ function Patient() {
             {/* Inline Hands-Free Spoken Approval Bar so users never get stranded above the fold */}
             {phase === "recording" && confirmMode.current && (
               <div className="svara-mint-band" style={{ padding: "1rem", borderRadius: "16px", marginBottom: "0.75rem" }}>
-                <p style={{ margin: "0 0 0.65rem", fontWeight: 700, color: "var(--emerald-deep)" }}>
+                <p style={{ margin: "0 0 0.65rem", fontWeight: 700, color: "var(--ink-strong)" }}>
                   Listening for spoken approval (“हाँ भेज दो” to send, or “cancel”)…
                 </p>
                 <div className="actions" style={{ margin: 0 }}>
@@ -1684,12 +1697,11 @@ function Patient() {
       {/* Embedded Quick Phrase Library Modal */}
       {showPhrases && (
         <div
+          ref={phrasesDialogRef}
           style={{
             position: "fixed",
             inset: 0,
-            backgroundColor: "rgba(0, 56, 55, 0.52)",
-            backdropFilter: "blur(16px)",
-            WebkitBackdropFilter: "blur(16px)",
+            backgroundColor: "var(--surface-overlay)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -1708,21 +1720,17 @@ function Patient() {
               maxHeight: "88vh",
               overflowY: "auto",
               position: "relative",
-              background: "var(--porcelain)",
+              background: "var(--surface-card)",
               border: "1px solid var(--border-strong)",
-              borderRadius: "24px",
+              borderRadius: "var(--radius-lg)",
               padding: "1.5rem",
-              boxShadow: "0 28px 70px rgba(0, 56, 55, 0.25)",
+              boxShadow: "var(--shadow-elevated)",
             }}
           >
             <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "0.5rem" }}>
               <button
                 type="button"
-                onClick={() => {
-                  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-                  gate.endPlayback();
-                  setShowPhrases(false);
-                }}
+                onClick={closePhrasesModal}
                 className="svara-icon-btn"
                 aria-label="Close"
               >
@@ -1765,7 +1773,7 @@ function Lab() {
   return (
     <>
       <Navigation activeRoute="/lab" />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <div className="svara-page-header">
           <div>
             <div className="svara-kicker-row">
@@ -1832,7 +1840,7 @@ function Home() {
   return (
     <>
       <Navigation activeRoute="/" />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <div className="svara-page-header">
           <div>
             <div className="svara-kicker-row">

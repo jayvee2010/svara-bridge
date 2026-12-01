@@ -26,6 +26,7 @@ import {
 } from "./lexicon";
 import { Calibration } from "./Calibration";
 import { OnboardingModal } from "./OnboardingModal";
+import { useSwitch } from "./useSwitch";
 
 interface ProfileViewProps {
   onStartCalibration?: () => void;
@@ -59,7 +60,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [newNotes, setNewNotes] = useState("");
   const [showAddVocab, setShowAddVocab] = useState(false);
   const [notice, setNotice] = useState("");
+  const [scan, setScan] = useState(false);
   const hasVoice = Boolean(voiceToken());
+  useSwitch(scan, 2000);
 
   const handleSaveWait = (val: number) => {
     saveTiming(val);
@@ -90,7 +93,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     return (
       <>
         <Navigation activeRoute="/profile" />
-        <main>
+        <main id="main-content" tabIndex={-1}>
           <Calibration
             onApply={val => {
               handleSaveWait(val);
@@ -107,7 +110,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   return (
     <>
       <Navigation activeRoute="/profile" />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <div className="svara-page-header">
           <div>
             <div className="svara-kicker-row">
@@ -141,7 +144,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   fontSize: "0.75rem",
                   fontWeight: 700,
                   background: "var(--ice-mint)",
-                  color: "var(--emerald-deep)",
+                  color: "var(--ink-strong)",
                   border: "1px solid var(--border-strong)",
                   padding: "0.28rem 0.78rem",
                   borderRadius: "9999px",
@@ -166,7 +169,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </div>
               </div>
               <div>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.78rem", marginBottom: "0.3rem", color: "var(--emerald-deep)", fontWeight: 700 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.78rem", marginBottom: "0.3rem", color: "var(--ink-strong)", fontWeight: 700 }}>
                   <span>SvaraBridge cadence guard</span>
                   <span className="font-mono svara-tabular-num">{seconds(waitMs)}</span>
                 </div>
@@ -281,7 +284,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               {vocab.map(item => (
                 <div key={item.id} className="svara-bento-well" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem" }}>
                   <div>
-                    <span className="font-mono" style={{ fontSize: "0.66rem", fontWeight: 700, color: "var(--emerald-deep)", textTransform: "uppercase" }}>
+                    <span className="font-mono" style={{ fontSize: "0.66rem", fontWeight: 700, color: "var(--ink-strong)", textTransform: "uppercase" }}>
                       {item.category}
                     </span>
                     <p style={{ margin: "0.15rem 0 0", fontWeight: 700, color: "var(--text-strong)" }}>
@@ -311,9 +314,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <SpotlightCard as="section" bento bracket shineBorder>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.65rem", marginBottom: "0.5rem" }}>
               <div>
-                <span className="font-mono" style={{ fontSize: "0.66rem", fontWeight: 700, color: "var(--teal-cyan)", textTransform: "uppercase", letterSpacing: "0.08em", display: "block" }}>
-                  Voice Profile &amp; Pronunciation Map
-                </span>
+                <div className="svara-kicker-row">
+                  <span className="font-mono svara-kicker-label">
+                    Voice Profile &amp; Pronunciation Map
+                  </span>
+                </div>
                 <h2 style={{ marginBottom: 0 }}>Personal Phonetic Alias Lexicon</h2>
               </div>
               <button
@@ -392,7 +397,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-                    <span className="font-mono" style={{ fontSize: "0.66rem", fontWeight: 700, color: "var(--emerald-deep)", textTransform: "uppercase" }}>
+                    <span className="font-mono" style={{ fontSize: "0.66rem", fontWeight: 700, color: "var(--ink-strong)", textTransform: "uppercase" }}>
                       {alias.scopeLabel}
                     </span>
                     <div style={{ display: "flex", gap: "0.35rem", alignItems: "center" }}>
@@ -404,7 +409,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           minHeight: "30px",
                           padding: "0.2rem 0.6rem",
                           background: alias.enabled ? "var(--ice-mint)" : "var(--porcelain)",
-                          color: alias.enabled ? "var(--emerald-deep)" : "var(--text-muted)",
+                          color: alias.enabled ? "var(--ink-strong)" : "var(--text-muted)",
                         }}
                       >
                         {alias.enabled ? "Enabled" : "Disabled"}
@@ -442,7 +447,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   padding: "0.25rem 0.7rem",
                   borderRadius: "9999px",
                   background: hasVoice ? "var(--ice-mint)" : "var(--mist)",
-                  color: hasVoice ? "var(--emerald-deep)" : "var(--text-secondary)",
+                  color: hasVoice ? "var(--ink-strong)" : "var(--text-secondary)",
                   border: "1px solid var(--border-strong)",
                 }}
               >
@@ -482,8 +487,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </ul>
 
             <div className="actions" style={{ marginTop: "1.25rem", borderTop: "1px solid var(--border-subtle)", paddingTop: "1rem" }}>
+              <button type="button" data-scan aria-pressed={scan} onClick={() => setScan(!scan)}>
+                {scan ? "Pause scanning" : "Start switch scanning"}
+              </button>
               <button
                 type="button"
+                data-scan
                 onClick={() => {
                   if (window.confirm("Reset vocabulary, saved phrases, aliases, and timing preferences to defaults? Your enrolled personal voice token will be kept.")) {
                     for (const key of PREF_STORAGE_KEYS) {
@@ -497,7 +506,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   }
                 }}
                 style={{
-                  color: "var(--status-error)",
+                  color: "var(--sos-text)",
                   background: "var(--status-error-bg)",
                   border: "1px solid var(--status-error-border)",
                 }}

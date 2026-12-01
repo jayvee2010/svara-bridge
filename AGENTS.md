@@ -208,7 +208,7 @@ These entries describe Jayvee’s source repository and its environment. The int
   - `python tests/browser_exchange.py`: 100% pass (live Hindi TTS playback, desk exchange, counteroffer, approval).
   - `python tests/browser_voice.py`: 100% pass (neural voice enrollment, preview, byte-for-byte WAV delivery, revocation).
 
-## Latest handoff — 30 November 2026 (Unforgettable Editorial README & Vector Asset Suite)
+## Previous handoff — 30 November 2026 (Unforgettable Editorial README & Vector Asset Suite)
 
 - **Changed.** Created an immersive, interactive, emotionally compelling, and technically rigorous GitHub README for SvaraBridge:
   - **Custom Vector Graphics (`assets/readme/`):**
@@ -239,8 +239,33 @@ These entries describe Jayvee’s source repository and its environment. The int
 - **Evidence.** The production frontend and Compose images built. Thirteen backend and seventeen frontend tests passed, along with the boot smoke test. Browser checks exercised enrollment and revocation, English export, personalized mall playback, identical Hindi audio at the paired desk, everyday exchanges, capture, calibration, private review, spoken confirmation, lexicon undo, reconnect and the clinic exchange. The route audit passed on nine routes at four viewport sizes down to 320 pixels. Live Compose reported Whisper base and eSpeak ready, Chatterbox installed and deterministic assistance active.
 - **Remaining field checks.** The browser tests use synthetic speech. Physical Android, intelligibility for consenting speakers, live phone calls, and optional external AI providers need separate validation.
 
-## Latest handoff — submission build readiness, 30 November 2026
+## Previous handoff — submission build readiness, 30 November 2026
 
 - **Changed.** Added [`.env.example`](.env.example) at the repository root documenting all `SVARA_*` environment variables with safe defaults/blank placeholders for optional providers (`SVARA_OLLAMA_*`, `SVARA_FREELLMAPI_*`, `SVARA_TWILIO_*`, `SVARA_PHONE_*`, `SVARA_PUBLIC_ORIGIN`, `SVARA_NETWORK_CA`) so hackathon build requirements are met while preserving zero-key, `.env`-free startup.
 - **Verified.** On Windows (`Python 3.12.10`, `Node v24.18.0`): `py -3.12 -m unittest discover -s tests -v` (13/13 passed), `node --experimental-strip-types --test web/tests/*.test.mjs` (17/17 passed), and `npm.cmd --prefix web ci && npm.cmd --prefix web run build` (`tsc --noEmit && vite build` passed). Docker CLI is unavailable on this Windows host, so `docker compose` build/runtime was not re-run here.
 - **Remaining.** Commit and push `.env.example` + this handoff to the public submission branch/default branch (`main` on the submitted GitHub repo), record the <=3-minute YouTube video, and submit the selectable-text pitch PDF.
+
+## Latest handoff — 02 December 2026 (Accessibility, Contrast, SPA Fallback, Fast-Fail Backoff & Full E2E Parity)
+
+- **Changed.**
+  - **Backend SPA Fallback & Fast-Fail Offline Backoff:**
+    - `api/main.py`: Added `@app.get("/{full_path:path}")` `front_end_fallback` returning `HTTPException(404)` for `/api/*` and `/assets/*` while serving `web/dist/index.html` for arbitrary SPA deep links/unknown routes.
+    - `api/speech.py` and `api/assist.py`: Added `0.35s` loopback TCP connect timeout and 15-second `_freellmapi_offline_until` backoff so unavailable optional `127.0.0.1:3001` does not stall live health checks, transcription, or clarity assist by ~2.8s per call.
+  - **Accessibility, Focus Management & Contrast (`web/`):**
+    - Added [`web/src/modalFocus.ts`](web/src/modalFocus.ts) (`useDialogFocusTrap`) and wired focus trapping, `Escape` dismissal, and trigger focus restoration into `OnboardingModal.tsx`, `PhraseLibrary.tsx` add dialog, and `main.tsx` Saved Phrases modal.
+    - [`web/src/Navigation.tsx`](web/src/Navigation.tsx): Added `#main-content` skip link, removed 16 unused `data-scan` attributes outside `<main>`, added `Escape` dismissal + `moreBtnRef` focus restore for mobile `"More"`, and added `svara-theme-switching` atomic theme transition guard.
+    - [`web/src/style.css`](web/src/style.css): Converted base hover to `:where(button, .button):hover:not(:disabled)` and added `.svara-sos-stop-btn:hover:not(:disabled)` (`--sos-hover`) so crimson `STOP CAREGIVER CHIME` and semantic CTAs preserve hue on hover; fixed `--focus-ring` contrast inside `.svara-hero-call-strip`; added 6px `.svara-kicker-row::before` precision dot; restored optical aperture styling on `button.svara-visual-stage`; removed blocking `scroll-behavior: smooth` and 150ms button background transitions.
+    - [`web/src/Calibration.tsx`](web/src/Calibration.tsx), [`web/src/Comparison.tsx`](web/src/Comparison.tsx), [`web/src/DecksView.tsx`](web/src/DecksView.tsx), [`web/src/SosView.tsx`](web/src/SosView.tsx), [`web/src/PhraseLibrary.tsx`](web/src/PhraseLibrary.tsx), [`web/src/ProfileView.tsx`](web/src/ProfileView.tsx), [`web/src/VoiceStudio.tsx`](web/src/VoiceStudio.tsx), [`web/src/main.tsx`](web/src/main.tsx): Added `id="main-content" tabIndex={-1}`, exposed `<Calibration />` `<h1>` + accessible `role="progressbar"`, unified ink/semantic tokens (`--ink-strong`, `--sos-stage-muted`, `--sos-text`, `.btn-danger`), added `Start switch scanning` toggles (`useSwitch`) across secondary routes, and null-guarded `aiRepair.engine ?? "local"` / `aiReplies.engine ?? "local"`.
+    - [`web/style-guide.html`](web/style-guide.html): Replaced `<p class="svara-kicker">` with `<div>` containers, added `@media (max-width: 640px)` stacked responsive tables, and synced reduced-motion/button rules.
+  - **Test Parity (`tests/e2e_redesign/`):** Updated `helpers.py`, `tier1_features.py`, `tier2_boundaries.py`, `tier3_pairwise.py`, and `tier4_scenarios.py` to align stale test assertions and selectors (navigation container `aria-current="page"`, AM/PM Hindi test fixture, `Term or Name` label selector, route paths, and `add_init_script` timing) without weakening product assertions.
+- **Verified.** Against local Windows server (`http://127.0.0.1:8080`, RTX 4050 `Systran/faster-whisper-small`, `edge-tts` `hi-IN-SwaraNeural`, local Ollama `llama3.1:latest`; FreeLLMAPI directory not present on host so `:3001` inactive; Docker CLI unavailable on Windows so `docker compose` runtime unverified here):
+  - `npm --prefix web run build` (`tsc --noEmit && vite build`): exit 0 (`2.46s`).
+  - `node --experimental-strip-types --test web/tests/*.test.mjs`: `17/17` passed (`334.23ms`).
+  - `py -3.12 -m compileall -q api voice tests`: exit 0.
+  - `py -3.12 -m unittest discover -s tests -v`: `13/13` passed (`1.630s`).
+  - `py -3.12 tests/smoke_boot.py`: `smoke_boot OK`.
+  - `py -3.12 tests/benchmark_asr.py --dry-run`: exit 0.
+  - All 8 Playwright `tests/browser_*.py` suites against `http://127.0.0.1:8080`: `browser_capture.py`, `browser_calibration.py`, `browser_review.py`, `browser_upgrades.py`, `browser_exchange.py`, `browser_everyday.py`, `browser_voice.py`, and `browser_polpharma_audit.py` all passed (exit 0).
+  - `py -3.12 tests/e2e_redesign/run_e2e.py --origin http://127.0.0.1:8080`: `117/117` passed (`0` failed, `330.17s`).
+- **Where to resume.**
+  - All local quality, accessibility, and browser suites pass on `Version_2`. Verify `docker compose` in a Docker/Linux environment and complete final hackathon video/PDF artifacts if required.

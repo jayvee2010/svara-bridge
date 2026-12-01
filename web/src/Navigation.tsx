@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   IconActivity,
   IconAlert,
@@ -26,15 +26,36 @@ function readInitialTheme(): "light" | "dark" {
 export function Navigation({ activeRoute }: { activeRoute: string }) {
   const [theme, setTheme] = useState<"light" | "dark">(readInitialTheme);
   const [moreOpen, setMoreOpen] = useState(false);
+  const moreBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
+    const root = document.documentElement;
+    root.classList.add("svara-theme-switching");
+    root.setAttribute("data-theme", theme);
     try {
       localStorage.setItem("svara.theme", theme);
     } catch {
       // ignore storage errors
     }
+    const timer = window.setTimeout(() => root.classList.remove("svara-theme-switching"), 20);
+    return () => {
+      clearTimeout(timer);
+      root.classList.remove("svara-theme-switching");
+    };
   }, [theme]);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMoreOpen(false);
+        moreBtnRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [moreOpen]);
 
   const primaryRoutes = [
     { path: "/patient", label: "Communicate", mobileLabel: "Talk", Icon: IconMic },
@@ -57,6 +78,19 @@ export function Navigation({ activeRoute }: { activeRoute: string }) {
 
   return (
     <>
+      <a
+        href="#main-content"
+        className="svara-skip-link"
+        onClick={event => {
+          const target = document.getElementById("main-content");
+          if (target) {
+            event.preventDefault();
+            target.focus();
+          }
+        }}
+      >
+        Skip to main content
+      </a>
       <header className="svara-top-nav-bar">
         <div className="svara-nav-inner">
           <a href="/patient" className="svara-brand" aria-label="SvaraBridge Home">
@@ -77,7 +111,6 @@ export function Navigation({ activeRoute }: { activeRoute: string }) {
                 <a
                   key={r.path}
                   href={r.path}
-                  data-scan
                   className={`svara-nav-link ${active ? "active" : ""}`}
                   aria-current={active ? "page" : undefined}
                 >
@@ -100,6 +133,7 @@ export function Navigation({ activeRoute }: { activeRoute: string }) {
             </button>
 
             <button
+              ref={moreBtnRef}
               type="button"
               className="svara-mobile-more-btn"
               aria-expanded={moreOpen}
@@ -112,7 +146,6 @@ export function Navigation({ activeRoute }: { activeRoute: string }) {
 
             <a
               href="/sos"
-              data-scan
               className={`svara-sos-nav-cta svara-desktop-only ${sosActive ? "active" : ""}`}
               aria-current={sosActive ? "page" : undefined}
             >
@@ -131,7 +164,6 @@ export function Navigation({ activeRoute }: { activeRoute: string }) {
                 <a
                   key={r.path}
                   href={r.path}
-                  data-scan
                   className={`svara-nav-link ${active ? "active" : ""}`}
                   aria-current={active ? "page" : undefined}
                 >
@@ -156,7 +188,6 @@ export function Navigation({ activeRoute }: { activeRoute: string }) {
             <a
               key={r.path}
               href={r.path}
-              data-scan
               className={`svara-mobile-tab ${active ? "active" : ""} ${isSos ? "is-sos" : ""}`.trim()}
               aria-current={active ? "page" : undefined}
             >
