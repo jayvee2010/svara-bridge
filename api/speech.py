@@ -5,7 +5,7 @@ import os
 import shutil
 import time
 import wave
-from collections import deque
+from collections import OrderedDict, deque
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -116,6 +116,8 @@ class Speech:
         self._whisper_repo: str | None = None
         self._whisper_device = "cpu"
         self._freellmapi_offline_until = 0.0
+        self._tts_cache: OrderedDict[tuple[str, str], tuple[bytes, str]] = OrderedDict()
+        self._tts_cache_max = 64
 
     def _local_whisper_repo(self) -> str | None:
         if self._whisper_repo:
@@ -146,6 +148,7 @@ class Speech:
     async def health(self) -> dict:
         asr = "unconfigured"
         asr_engine = "none"
+        asr_model = self.asr_model
         if self.asr_origin:
             asr = "unavailable"
             asr_engine = f"whisper.cpp ({self.asr_model})"
@@ -160,9 +163,18 @@ class Speech:
             local_repo = self._local_whisper_repo()
             if await self._probe_freellmapi():
                 asr = "ready"
+                asr_model = "whisper-large-v3-turbo"
                 asr_engine = "freellmapi (whisper-large-v3-turbo)"
             elif local_repo:
                 asr = "ready"
+                if "small" in local_repo.lower():
+                    asr_model = "small"
+                elif "medium" in local_repo.lower():
+                    asr_model = "medium"
+                elif "large" in local_repo.lower():
+                    asr_model = "large"
+                elif "base" in local_repo.lower():
+                    asr_model = "base"
                 asr_engine = f"{local_repo} (local)"
             elif self.freellmapi_origin and self.freellmapi_key:
                 asr = "unavailable"
@@ -180,7 +192,7 @@ class Speech:
         return {
             "app": "ready",
             "asr": asr,
-            "asr_model": self.asr_model,
+            "asr_model": asr_model,
             "asr_engine": asr_engine,
             "asr_busy": self.asr_busy,
             "asr_queue_depth": len(self._asr_waiters),
@@ -368,9 +380,23 @@ class Speech:
 
         return await asyncio.to_thread(decode_wav)
 
+    def _cache_tts(self, key: tuple[str, str], wav: bytes, engine: str) -> None:
+        if len(key[0]) > 180:
+            return
+        self._tts_cache[key] = (wav, engine)
+        self._tts_cache.move_to_end(key)
+        while len(self._tts_cache) > self._tts_cache_max:
+            self._tts_cache.popitem(last=False)
+
     async def synthesize(self, text: str, language: str = "hi") -> bytes:
         if not self.espeak and not self.edge_tts_available:
             raise RoomError("tts_unavailable", "Hindi server speech is unavailable.", 503)
+        cache_key = (text.strip(), language)
+        cached = self._tts_cache.get(cache_key)
+        if cached is not None:
+            self._tts_cache.move_to_end(cache_key)
+            self.last_tts_engine = cached[1]
+            return cached[0]
         if self.tts_jobs >= 2:
             raise RoomError("tts_busy", "Speech is busy. Retry playback shortly.", 429)
         self.tts_jobs += 1
@@ -391,10 +417,12 @@ class Speech:
                     wav = (wav[:4] + (len(wav) - 8).to_bytes(4, "little") + wav[8:40]
                            + (len(wav) - 44).to_bytes(4, "little") + wav[44:])
                 self.last_tts_engine = "espeak-ng"
+                self._cache_tts(cache_key, wav, "espeak-ng")
                 return wav
 
             wav = await asyncio.wait_for(self._synthesize_edge_tts(text, language), 15)
             self.last_tts_engine = "edge-tts"
+            self._cache_tts(cache_key, wav, "edge-tts")
             return wav
         except RoomError:
             raise

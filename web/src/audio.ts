@@ -308,6 +308,11 @@ export class Playback {
     if (!("speechSynthesis" in window)) {
       throw new Error("Speech synthesis is unavailable in this browser.");
     }
+    const isHindi = /[\u0900-\u097f]/.test(text);
+    const voices = window.speechSynthesis.getVoices();
+    if (isHindi && voices.length > 0 && !voices.some(v => v.lang.toLowerCase().startsWith("hi"))) {
+      throw new Error("No Hindi voice is installed in this browser and server speech is unavailable.");
+    }
     this.stop();
     const abort = new AbortController();
     this.current = abort;
@@ -316,7 +321,7 @@ export class Playback {
     try {
       await new Promise<void>((resolve, reject) => {
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = /[\u0900-\u097f]/.test(text) ? "hi-IN" : "en-IN";
+        utterance.lang = isHindi ? "hi-IN" : "en-IN";
         utterance.rate = 0.92;
         const onAbort = () => {
           window.speechSynthesis.cancel();
@@ -395,41 +400,95 @@ export class Playback {
   }
 }
 
+const STANDALONE_ROOM_KEY = "svara.standalone.room.v1";
 let cachedQuickRoom: Credentials | null = null;
+let pendingQuickRoom: Promise<Credentials> | null = null;
 let sharedQuickPlayback: Playback | null = null;
+
+function readStoredStandaloneRoom(): Credentials | null {
+  if (cachedQuickRoom) return cachedQuickRoom;
+  try {
+    const raw = sessionStorage.getItem(STANDALONE_ROOM_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Credentials;
+    if (parsed && typeof parsed.room_id === "string" && typeof parsed.token === "string") {
+      cachedQuickRoom = parsed;
+      return parsed;
+    }
+  } catch {
+    // ignore storage failures
+  }
+  return null;
+}
+
+export function invalidateStandaloneRoom(): void {
+  cachedQuickRoom = null;
+  try {
+    sessionStorage.removeItem(STANDALONE_ROOM_KEY);
+  } catch {
+    // ignore storage failures
+  }
+}
+
+export async function ensureStandaloneRoom(forceFresh = false): Promise<Credentials> {
+  if (forceFresh) {
+    invalidateStandaloneRoom();
+  } else {
+    const existing = readStoredStandaloneRoom();
+    if (existing) return existing;
+  }
+  if (!pendingQuickRoom) {
+    pendingQuickRoom = createRoom()
+      .then(creds => {
+        cachedQuickRoom = creds;
+        try {
+          sessionStorage.setItem(STANDALONE_ROOM_KEY, JSON.stringify(creds));
+        } catch {
+          // ignore storage failures
+        }
+        return creds;
+      })
+      .finally(() => {
+        pendingQuickRoom = null;
+      });
+  }
+  return await pendingQuickRoom;
+}
+
+export function stopQuickTextPlayback(): void {
+  sharedQuickPlayback?.stop();
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+}
 
 /**
  * Unified gated speech playback for quick phrases, decks, SOS, and conversational dock.
  * Prefers authenticated server neural/eSpeak speech via PlaybackGate; falls back to
- * gated browser SpeechSynthesis only if server speech is unavailable.
+ * gated browser SpeechSynthesis only when server speech is unconfigured/unavailable.
  */
 export async function speakQuickText(
   text: string,
   options?: { gate?: PlaybackGate; credentials?: Credentials | null; playback?: Playback },
 ): Promise<TtsMetric> {
   const gate = options?.gate;
-  const player = options?.playback ?? (sharedQuickPlayback ??= new Playback(gate));
-
-  const attemptServer = async (creds: Credentials) => {
-    try {
-      return await player.speak(creds, text);
-    } catch (error) {
-      if (error instanceof ApiError && error.code === "room_missing" && !options?.credentials) {
-        cachedQuickRoom = await createRoom();
-        return await player.speak(cachedQuickRoom, text);
-      }
-      throw error;
+  let player = options?.playback;
+  if (!player) {
+    if (sharedQuickPlayback && gate && sharedQuickPlayback.gate !== gate) {
+      sharedQuickPlayback.stop();
+      sharedQuickPlayback = new Playback(gate);
     }
-  };
+    player = sharedQuickPlayback ??= new Playback(gate);
+  }
 
+  const creds = options?.credentials ?? (await ensureStandaloneRoom());
   try {
-    const creds = options?.credentials ?? (cachedQuickRoom ??= await createRoom());
-    return await attemptServer(creds);
+    return await player.speak(creds, text);
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
-    const voices = "speechSynthesis" in window ? window.speechSynthesis.getVoices() : [];
-    if ("speechSynthesis" in window && voices.length > 0) {
-      return await player.speakBrowser(text);
+    if (error instanceof ApiError && (error.code === "room_missing" || error.code === "room_ended") && !options?.credentials) {
+      const fresh = await ensureStandaloneRoom(true);
+      return await player.speak(fresh, text);
     }
     throw error instanceof Error ? error : new Error("Speech playback failed.");
   }

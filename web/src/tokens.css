@@ -152,6 +152,7 @@
   --mist: var(--surface-subtle);
   --porcelain: var(--surface-card);
   --coral: var(--sos-bg);
+  --coral-accent: #F25C54;       /* Strictly non-text 6px indicator dots & optical ring accents */
   --coral-hover: var(--sos-hover);
   --surface-well: var(--surface-subtle);
   --border-subtle: var(--border-default);
@@ -254,5 +255,7 @@
   --focus-inner-gap: #091717;
   --focus-outer-halo: rgba(251, 191, 36, 0.28);
 
+  --coral: var(--sos-text);
+  --coral-accent: #F87171;
   --shadow-elevated: 0 4px 20px rgba(0, 0, 0, 0.45);
 }

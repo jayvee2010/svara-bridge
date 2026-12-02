@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Recorder, transcribe } from "./audio";
+import { ensureStandaloneRoom, invalidateStandaloneRoom, Recorder, transcribe } from "./audio";
 import { PlaybackGate } from "./playbackGate";
 import { prepareReferences, rememberVoice, renderVoice, voiceHeaders, voiceToken, warmVoiceProfile } from "./personal";
-import { api, ApiError, createRoom, Credentials } from "./relay";
+import { api, ApiError } from "./relay";
 import { useSwitch } from "./useSwitch";
 import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
@@ -35,7 +35,6 @@ export function VoiceStudio() {
   const [gate] = useState(() => new PlaybackGate());
   const capture = useRef<Recorder | null>(null);
   const captureJob = useRef<AbortController | null>(null);
-  const room = useRef<Credentials | null>(null);
   useSwitch(scan, 2000);
   const locked = !!busy || recording;
 
@@ -134,15 +133,15 @@ export function VoiceStudio() {
     await work("Recognising speech…", async () => {
       const audio = await recorder.finish();
       const turn = crypto.randomUUID();
-      async function recognise() {
+      async function recognise(forceFresh = false) {
         signal.throwIfAborted();
-        room.current ??= await createRoom();
-        return transcribe(room.current, turn, 1, audio, signal);
+        const creds = await ensureStandaloneRoom(forceFresh);
+        return transcribe(creds, turn, 1, audio, signal);
       }
-      const result = await recognise().catch(error => {
-        if (!(error instanceof ApiError) || error.code !== "room_missing") throw error;
-        room.current = null;
-        return recognise();
+      const result = await recognise(false).catch(error => {
+        if (!(error instanceof ApiError) || (error.code !== "room_missing" && error.code !== "room_ended")) throw error;
+        invalidateStandaloneRoom();
+        return recognise(true);
       });
       job.signal.throwIfAborted();
       if (result.turn_id !== turn || result.revision !== 1 || !result.raw_text.trim()) {
@@ -358,15 +357,15 @@ export function VoiceStudio() {
                     onClick={() => void work("Generating your speech…", async () => {
                       invalidate();
                       if (!token) {
-                        async function standardAudio() {
-                          room.current ??= await createRoom();
-                          return api(`/api/speech?room_id=${room.current.room_id}`, {method: "POST",
-                            headers: voiceHeaders(room.current.token), body: JSON.stringify({text: text.trim(), language})});
+                        async function standardAudio(forceFresh = false) {
+                          const creds = await ensureStandaloneRoom(forceFresh);
+                          return api(`/api/speech?room_id=${creds.room_id}`, {method: "POST",
+                            headers: voiceHeaders(creds.token), body: JSON.stringify({text: text.trim(), language})});
                         }
-                        const response = await standardAudio().catch(error => {
-                          if (!(error instanceof ApiError) || error.code !== "room_missing") throw error;
-                          room.current = null;
-                          return standardAudio();
+                        const response = await standardAudio(false).catch(error => {
+                          if (!(error instanceof ApiError) || (error.code !== "room_missing" && error.code !== "room_ended")) throw error;
+                          invalidateStandaloneRoom();
+                          return standardAudio(true);
                         });
                         const blob = await response.blob();
                         setClip({ id: crypto.randomUUID(), blob, url: URL.createObjectURL(blob) });

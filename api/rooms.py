@@ -229,17 +229,65 @@ class Room:
         )
 
 
+ENDED_ROOM_TTL = 60
+STALE_UNJOINED_TTL = 15
+STALE_IDLE_TTL = 120
+
+
 class Rooms:
     def __init__(self) -> None:
         self.rooms: dict[UUID, Room] = {}
 
     def prune(self) -> None:
+        now = time.monotonic()
         for room_id in list(self.rooms):
-            if self.rooms[room_id].expired():
+            room = self.rooms[room_id]
+            if room.expired() or (room.ended and not room.connections and now >= room.touched + ENDED_ROOM_TTL):
                 del self.rooms[room_id]
+
+    def _reclaim_capacity(self) -> None:
+        if len(self.rooms) < MAX_ROOMS:
+            return
+        now = time.monotonic()
+        # 1. Evict ended rooms with no open WebSocket peers (oldest first).
+        ended = sorted(
+            ((room.touched, rid) for rid, room in self.rooms.items() if room.ended and not room.connections),
+            key=lambda item: item[0],
+        )
+        for _, rid in ended:
+            del self.rooms[rid]
+            if len(self.rooms) < MAX_ROOMS:
+                return
+        # 2. Evict unjoined standalone speech/lab rooms with no WebSocket peers after short idle grace.
+        unjoined = sorted(
+            (
+                (room.touched, rid)
+                for rid, room in self.rooms.items()
+                if room.desk_key is None and not room.connections and now - room.touched >= STALE_UNJOINED_TTL
+            ),
+            key=lambda item: item[0],
+        )
+        for _, rid in unjoined:
+            del self.rooms[rid]
+            if len(self.rooms) < MAX_ROOMS:
+                return
+        # 3. Evict disconnected idle rooms older than STALE_IDLE_TTL.
+        stale = sorted(
+            (
+                (room.touched, rid)
+                for rid, room in self.rooms.items()
+                if not room.connections and now - room.touched >= STALE_IDLE_TTL
+            ),
+            key=lambda item: item[0],
+        )
+        for _, rid in stale:
+            del self.rooms[rid]
+            if len(self.rooms) < MAX_ROOMS:
+                return
 
     def create(self) -> tuple[Room, str, str]:
         self.prune()
+        self._reclaim_capacity()
         if len(self.rooms) >= MAX_ROOMS:
             raise RoomError("rooms_busy", "Too many active rooms. Try again shortly.", 503)
         patient, invite = secrets.token_urlsafe(32), secrets.token_urlsafe(18)

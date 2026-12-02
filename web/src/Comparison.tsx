@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { transcribe, wav } from "./audio";
+import { ensureStandaloneRoom, invalidateStandaloneRoom, transcribe, wav } from "./audio";
 import { findBoundary, FRAME_MS, FRAME_SAMPLES } from "./endpoint";
-import { api, createRoom, Credentials } from "./relay";
+import { api, ApiError } from "./relay";
 import { DEFAULT_WAIT, readTiming } from "./timing";
 import { SpotlightCard } from "./SpotlightCard";
 import { Magnet } from "./Magnet";
@@ -12,7 +12,6 @@ export function Comparison({ asrReady }: { asrReady: boolean }) {
   const [runs, setRuns] = useState<Run[]>([]);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
-  const room = useRef<Credentials | null>(null);
   const urls = useRef<string[]>([]);
   useEffect(() => () => urls.current.forEach(URL.revokeObjectURL), []);
 
@@ -50,8 +49,15 @@ export function Comparison({ asrReady }: { asrReady: boolean }) {
         let transcript = "Recognition unavailable.";
         if (asrReady) {
           try {
-            room.current ??= await createRoom();
-            const result = await transcribe(room.current, crypto.randomUUID(), 1, clip, new AbortController().signal);
+            const runTranscribe = async (forceFresh = false) => {
+              const creds = await ensureStandaloneRoom(forceFresh);
+              return await transcribe(creds, crypto.randomUUID(), 1, clip, new AbortController().signal);
+            };
+            const result = await runTranscribe(false).catch(err => {
+              if (!(err instanceof ApiError) || (err.code !== "room_missing" && err.code !== "room_ended")) throw err;
+              invalidateStandaloneRoom();
+              return runTranscribe(true);
+            });
             transcript = result.raw_text || "No words returned.";
           } catch (error) {
             transcript = error instanceof Error ? error.message : "Recognition failed.";

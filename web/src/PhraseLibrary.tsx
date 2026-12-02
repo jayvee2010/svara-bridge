@@ -6,13 +6,13 @@ import {
   togglePhraseFavorite,
   deleteSavedPhrase,
 } from "./profile";
-import { speakQuickText } from "./audio";
+import { Playback, speakQuickText } from "./audio";
 import { SpotlightCard } from "./SpotlightCard";
 import { Magnet } from "./Magnet";
-import { ShinyText } from "./ShinyText";
 import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
 import type { PlaybackGate } from "./playbackGate";
+import type { Credentials } from "./relay";
 import { useSwitch } from "./useSwitch";
 import { useDialogFocusTrap } from "./modalFocus";
 
@@ -20,6 +20,8 @@ interface PhraseLibraryProps {
   onSelectPhrase?: (text: string) => void;
   standalone?: boolean;
   gate?: PlaybackGate;
+  playback?: Playback;
+  credentials?: Credentials | null;
 }
 
 const categoryBadgeStyle: React.CSSProperties = {
@@ -39,6 +41,8 @@ export const PhraseLibrary: React.FC<PhraseLibraryProps> = ({
   onSelectPhrase,
   standalone = true,
   gate,
+  playback,
+  credentials,
 }) => {
   const [phrases, setPhrases] = useState<SavedPhrase[]>(() => readSavedPhrases());
   const [search, setSearch] = useState("");
@@ -72,7 +76,7 @@ export const PhraseLibrary: React.FC<PhraseLibraryProps> = ({
     setErrorNotice("");
     setSpeakingId(phrase.id);
     try {
-      await speakQuickText(phrase.text, { gate });
+      await speakQuickText(phrase.text, { gate, playback, credentials });
     } catch (error) {
       if (!(error instanceof DOMException && error.name === "AbortError")) {
         setErrorNotice(error instanceof Error ? error.message : "Could not speak this phrase aloud.");

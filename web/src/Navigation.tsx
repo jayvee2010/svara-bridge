@@ -95,7 +95,10 @@ export function Navigation({ activeRoute }: { activeRoute: string }) {
         <div className="svara-nav-inner">
           <a href="/patient" className="svara-brand" aria-label="SvaraBridge Home">
             <span className="svara-brand-mark" aria-hidden="true">
-              <IconWave size={20} />
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" strokeWidth="1.75" aria-hidden="true">
+                <rect x="2.5" y="4.5" width="9" height="15" rx="2.5" fill="currentColor" />
+                <circle cx="17" cy="12" r="4.5" fill="var(--accent-indicator)" />
+              </svg>
             </span>
             <span className="svara-brand-text">
               <span className="svara-brand-name">SVARA</span>

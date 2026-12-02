@@ -212,6 +212,42 @@ class ExchangeTests(unittest.TestCase):
             self.assertEqual(replies.json()["engine"], "local-templates")
             self.assertEqual(len(replies.json()["replies"]), 3)
 
+        with patch.object(Assist, "_chat", return_value=('{"repaired": "सोमवार 4 बजे ठीक है।", "note": "dropped नहीं"}', "mock-llm")):
+            unsafe = self.client.post(
+                f"/api/assist?room_id={self.patient['room_id']}",
+                headers=headers,
+                json={"mode": "repair", "text": "नहीं सोमवार 4 बजे नहीं"},
+            )
+            self.assertEqual(unsafe.status_code, 200)
+            self.assertEqual(unsafe.json()["engine"], "local-heuristic")
+            self.assertIn("नहीं", unsafe.json()["repaired"])
+
+    def test_room_capacity_reclaims_ended_and_stale_unjoined_rooms(self):
+        from api.rooms import MAX_ROOMS, Rooms
+
+        pool = Rooms()
+        created = []
+        for _ in range(MAX_ROOMS):
+            room, _, _ = pool.create()
+            created.append(room)
+
+        # Freshly active unjoined rooms still enforce bounded capacity.
+        with self.assertRaises(Exception) as busy:
+            pool.create()
+        self.assertEqual(getattr(busy.exception, "code", None), "rooms_busy")
+
+        # Ending one room allows immediate capacity reclamation without locking out new sessions.
+        created[0].ended = True
+        reclaimed, _, _ = pool.create()
+        self.assertIsNotNone(reclaimed.id)
+        self.assertEqual(len(pool.rooms), MAX_ROOMS)
+
+        # Disconnected unjoined rooms older than STALE_UNJOINED_TTL are also reclaimed safely.
+        created[1].touched -= 30
+        reclaimed2, _, _ = pool.create()
+        self.assertIsNotNone(reclaimed2.id)
+        self.assertEqual(len(pool.rooms), MAX_ROOMS)
+
 
 class SpeechTests(unittest.IsolatedAsyncioTestCase):
     async def test_cancelled_request_does_not_release_cpu_slot_early(self):

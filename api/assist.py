@@ -34,6 +34,26 @@ def _extract_json_object(raw: str) -> dict | None:
         return None
 
 
+_NEGATION_RE = re.compile(
+    r"(?:^|[\s।.,!?\"'()\-])(?:नहीं|नही|nahi|nahin|mat|मत|no|not)(?=$|[\s।.,!?\"'()\-])",
+    re.IGNORECASE,
+)
+
+
+def _repair_preserves_safety(source: str, repaired: str) -> bool:
+    had_neg = bool(_NEGATION_RE.search(source))
+    has_neg = bool(_NEGATION_RE.search(repaired))
+    if had_neg != has_neg:
+        return False
+    src_digits = re.findall(r"[\d०-९]+", source)
+    rep_digits = re.findall(r"[\d०-९]+", repaired)
+    if src_digits and src_digits != rep_digits:
+        trans = str.maketrans("०१२३४५६७८९", "0123456789")
+        if [d.translate(trans) for d in src_digits] != [d.translate(trans) for d in rep_digits]:
+            return False
+    return True
+
+
 def _heuristic_repair(text: str, vocabulary: list[str]) -> tuple[str, str]:
     cleaned = re.sub(r"\s+", " ", text).strip()
     # Collapse accidental immediate word stutters ("नहीं नहीं" or "चार चार") only when duplicated verbatim.
@@ -173,7 +193,7 @@ class Assist:
                 "You assist an adult with dysarthria in an Indian clinic conversation. "
                 "Clean up ASR typos, stuttering repetitions, and punctuation in the patient's Hindi/Hinglish draft. "
                 "STRICT RULES: Preserve every negation (नहीं/nahi/no), every weekday, every number/time, and every doctor/clinic name verbatim in meaning. "
-                "Never invent times or add unrequested facts. "
+                "Never invent AM/PM, times, or unrequested facts in either 'repaired' or 'note'. "
                 "Respond ONLY with valid JSON: {\"repaired\": \"...\", \"note\": \"short English summary\"}."
             )
             user = (
@@ -187,13 +207,14 @@ class Assist:
                 parsed = _extract_json_object(raw_reply)
                 if parsed and isinstance(parsed.get("repaired"), str) and parsed["repaired"].strip():
                     repaired = parsed["repaired"].strip()[:600]
-                    note = str(parsed.get("note") or "Clarified privately via AI assist.").strip()[:200]
-                    return {
-                        "repaired": repaired,
-                        "note": note,
-                        "engine": engine,
-                        "latency_ms": round((time.monotonic() - started) * 1000),
-                    }
+                    if _repair_preserves_safety(source, repaired):
+                        note = str(parsed.get("note") or "Clarified privately via AI assist.").strip()[:200]
+                        return {
+                            "repaired": repaired,
+                            "note": note,
+                            "engine": engine,
+                            "latency_ms": round((time.monotonic() - started) * 1000),
+                        }
             repaired, note = _heuristic_repair(source, list(body.vocabulary))
             return {
                 "repaired": repaired[:600],
@@ -204,8 +225,10 @@ class Assist:
 
         # mode == "replies"
         system = (
-            "You suggest 3 brief, respectful patient replies in natural Hindi (Devanagari) for an Indian medical clinic conversation. "
-            "If an appointment offer is open, include 1 acceptance, 1 polite counteroffer asking for a morning slot, and 1 counteroffer or clinician question. "
+            "You suggest 3 brief, grammatically natural patient replies in Hindi (Devanagari) for an Indian medical clinic conversation. "
+            "If an appointment offer is open, include: (1) an acceptance ('हाँ, ... ठीक है।'), "
+            "(2) a refusal + morning counteroffer ('नहीं, यह समय ठीक नहीं है। क्या सुबह दस बजे मिल सकता है?'), and "
+            "(3) a refusal + Monday afternoon/evening counteroffer or polite question. "
             "Respond ONLY with valid JSON: {\"replies\": [{\"label\": \"short English label\", \"text\": \"Hindi sentence\", \"intent_hint\": \"short hint\"}]}."
         )
         user = (

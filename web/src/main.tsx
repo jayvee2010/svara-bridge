@@ -3,7 +3,10 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Calibration } from "./Calibration";
 import { DEFAULT_WAIT, readTiming, saveTiming, seconds } from "./timing";
-import { Playback, Recorder, speakQuickText, transcribe, TtsMetric } from "./audio";
+import {
+  ensureStandaloneRoom, invalidateStandaloneRoom, Playback, Recorder,
+  speakQuickText, stopQuickTextPlayback, transcribe, TtsMetric,
+} from "./audio";
 import { Comparison } from "./Comparison";
 import { displaySlot, REFERENCE_MONDAY, SAMPLE_TEXT, slot, speakSlot } from "./clinic";
 import {
@@ -471,7 +474,6 @@ function Patient() {
   const [readRevision, setReadRevision] = useState<string>();
   const pendingField = useRef<Draft | null>(null);
   const confirmMode = useRef(false);
-  const standaloneRoom = useRef<Credentials | null>(null);
   const reviewRef = useRef<HTMLDivElement | null>(null);
   const alertRef = useRef<HTMLParagraphElement | null>(null);
   const phrasesDialogRef = useRef<HTMLDivElement | null>(null);
@@ -496,8 +498,8 @@ function Patient() {
   const [aiReplies, setAiReplies] = useState<{ items: AssistReplySuggestion[]; engine: string } | null>(null);
 
   const closePhrasesModal = () => {
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    gate.endPlayback();
+    playback.stop();
+    stopQuickTextPlayback();
     setShowPhrases(false);
   };
 
@@ -587,12 +589,27 @@ function Patient() {
     }
   }, [draft, room.state.history]);
 
-  async function ensureSpeechCredentials(): Promise<Credentials> {
+  async function ensureSpeechCredentials(forceFresh = false): Promise<Credentials> {
     if (room.credentials) return room.credentials;
-    if (standaloneRoom.current) return standaloneRoom.current;
-    const fresh = await createRoom();
-    standaloneRoom.current = fresh;
-    return fresh;
+    return await ensureStandaloneRoom(forceFresh);
+  }
+
+  async function withSpeechCredentials<T>(fn: (creds: Credentials) => Promise<T>): Promise<T> {
+    const creds = await ensureSpeechCredentials(false);
+    try {
+      return await fn(creds);
+    } catch (error) {
+      if (
+        !room.credentials &&
+        error instanceof ApiError &&
+        (error.code === "room_missing" || error.code === "room_ended")
+      ) {
+        invalidateStandaloneRoom();
+        const fresh = await ensureSpeechCredentials(true);
+        return await fn(fresh);
+      }
+      throw error;
+    }
   }
 
   async function start(solo: boolean) {
@@ -650,10 +667,11 @@ function Patient() {
     setPhase("processing");
     const turnId = crypto.randomUUID();
     try {
-      const creds = await ensureSpeechCredentials();
       const audio = await source;
       workItem.signal.throwIfAborted();
-      const result = await transcribe(creds, turnId, 1, audio, workItem.signal);
+      const result = await withSpeechCredentials(creds =>
+        transcribe(creds, turnId, 1, audio, workItem.signal),
+      );
       workItem.signal.throwIfAborted();
       if (result.turn_id !== turnId || result.revision !== 1) {
         throw new Error("Recognition returned a different recording. Please retry your turn.");
@@ -788,7 +806,6 @@ function Patient() {
     rendering.current = job;
     let slowTimer: number | undefined;
     try {
-      const creds = await ensureSpeechCredentials();
       if (personal && !forceStandard) {
         const token = voiceToken();
         let id = personalClip?.event === revision ? personalClip.id : "";
@@ -810,7 +827,7 @@ function Patient() {
         job.signal.throwIfAborted();
         setPersonalClip({ event: revision, id });
       } else {
-        await playback.speak(creds, approved);
+        await withSpeechCredentials(creds => playback.speak(creds, approved));
       }
       setReadRevision(revision);
       return true;
@@ -884,18 +901,19 @@ function Patient() {
     setAiBusy(true);
     setNotice("");
     try {
-      const creds = await ensureSpeechCredentials();
-      const response = await api(`/api/assist?room_id=${creds.room_id}`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${creds.token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mode: "repair",
-          text: sourceText,
-          offer_display: current ? displaySlot(current.slot) : "",
-          clinic_scope: clinicScope,
-          vocabulary: readVocabulary().map(v => v.term),
+      const response = await withSpeechCredentials(creds =>
+        api(`/api/assist?room_id=${creds.room_id}`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${creds.token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: "repair",
+            text: sourceText,
+            offer_display: current ? displaySlot(current.slot) : "",
+            clinic_scope: clinicScope,
+            vocabulary: readVocabulary().map(v => v.term),
+          }),
         }),
-      });
+      );
       const data = await response.json() as { repaired: string; note?: string; engine?: string };
       if (activeDraft.current?.eventId !== draft.eventId || activeOffer.current?.offer_id !== current?.offer_id) return;
       setAiRepair({
@@ -915,18 +933,19 @@ function Patient() {
     setAiBusy(true);
     setNotice("");
     try {
-      const creds = await ensureSpeechCredentials();
-      const response = await api(`/api/assist?room_id=${creds.room_id}`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${creds.token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mode: "replies",
-          text: draft?.text || "",
-          offer_display: current ? displaySlot(current.slot) : "",
-          clinic_scope: clinicScope,
-          vocabulary: readVocabulary().map(v => v.term),
+      const response = await withSpeechCredentials(creds =>
+        api(`/api/assist?room_id=${creds.room_id}`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${creds.token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: "replies",
+            text: draft?.text || "",
+            offer_display: current ? displaySlot(current.slot) : "",
+            clinic_scope: clinicScope,
+            vocabulary: readVocabulary().map(v => v.term),
+          }),
         }),
-      });
+      );
       const data = await response.json() as { replies: AssistReplySuggestion[]; engine?: string };
       if (activeDraft.current?.eventId !== draft?.eventId || activeOffer.current?.offer_id !== current?.offer_id) return;
       setAiReplies({ items: data.replies, engine: data.engine ?? "local" });
@@ -943,7 +962,7 @@ function Patient() {
     try {
       const metric = await speakQuickText(item.speak, {
         gate,
-        credentials: room.credentials ?? standaloneRoom.current,
+        credentials: room.credentials,
         playback,
       });
       setTtsMetric(metric);
@@ -973,6 +992,12 @@ function Patient() {
       <Navigation activeRoute="/patient" />
       <main id="main-content" tabIndex={-1}>
         <section className="svara-hero-emerald" aria-label="Voice Relay Command Stage">
+          <svg className="svara-hero-aperture" viewBox="0 0 360 360" fill="none" aria-hidden="true">
+            <circle cx="210" cy="150" r="142" stroke="rgba(198,236,235,0.18)" strokeWidth="1.2" />
+            <circle cx="210" cy="150" r="96" stroke="rgba(22,171,169,0.28)" strokeWidth="1.2" />
+            <circle cx="145" cy="215" r="78" stroke="rgba(255,255,255,0.14)" strokeWidth="1.2" />
+            <circle cx="109" cy="150" r="4" fill="#F25C54" />
+          </svg>
           <div className="svara-hero-content">
             <div className="svara-hero-top-row">
               <div>
@@ -1042,7 +1067,7 @@ function Patient() {
         />
 
         {gateStatus.muted && (
-          <p className="font-mono" role="status" style={{ fontSize: "0.75rem", color: "var(--coral)", fontWeight: 700, margin: "0 0 0.5rem" }}>
+          <p className="font-mono" role="status" style={{ fontSize: "0.75rem", color: "var(--sos-text)", fontWeight: 700, margin: "0 0 0.5rem" }}>
             {gateStatus.phase === "playing"
               ? "Playback active · Microphone capture hard-muted"
               : `Acoustic echo guard (${gateStatus.tailRemainingMs} ms)…`}
@@ -1740,9 +1765,11 @@ function Patient() {
             <PhraseLibrary
               standalone={false}
               gate={gate}
+              playback={playback}
+              credentials={room.credentials}
               onSelectPhrase={(text) => {
-                if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-                gate.endPlayback();
+                playback.stop();
+                stopQuickTextPlayback();
                 setDraft(candidate(text));
                 setReadRevision(undefined);
                 setShowPhrases(false);
@@ -1837,36 +1864,67 @@ function Lab() {
 function Home() {
   const [scan, setScan] = useState(false);
   useSwitch(scan, 2000);
+  const entries = [
+    ...scenes.map((scene, idx) => ({
+      num: `1.${idx + 1}`,
+      href: `/voice?scene=${scene.id}`,
+      name: scene.name,
+      goal: scene.goal,
+      tag: "EVERYDAY SCENE",
+    })),
+    {
+      num: "1.4",
+      href: "/patient",
+      name: "At the clinic",
+      goal: "Discuss an appointment with a receptionist on a second device.",
+      tag: "LIVE CLINIC RELAY",
+    },
+  ];
   return (
     <>
       <Navigation activeRoute="/" />
       <main id="main-content" tabIndex={-1}>
-        <div className="svara-page-header">
-          <div>
-            <div className="svara-kicker-row">
-              <span className="font-mono svara-kicker-label">SVARABRIDGE CONVERSATION SCENES</span>
+        <section className="svara-hero-emerald" aria-label="SvaraBridge Conversation Scenes">
+          <svg className="svara-hero-aperture" viewBox="0 0 360 360" fill="none" aria-hidden="true">
+            <circle cx="210" cy="150" r="142" stroke="rgba(198,236,235,0.18)" strokeWidth="1.2" />
+            <circle cx="210" cy="150" r="96" stroke="rgba(22,171,169,0.28)" strokeWidth="1.2" />
+            <circle cx="145" cy="215" r="78" stroke="rgba(255,255,255,0.14)" strokeWidth="1.2" />
+            <circle cx="109" cy="150" r="4" fill="#F25C54" />
+          </svg>
+          <div className="svara-hero-content">
+            <div className="svara-hero-top-row">
+              <div>
+                <div className="svara-kicker-row">
+                  <span className="font-mono svara-kicker-label">SVARABRIDGE CONVERSATION SCENES</span>
+                </div>
+                <h1 style={{ color: "var(--ink-on-hero)", marginBottom: "0.4rem" }}>
+                  Where would you like to talk?
+                </h1>
+                <p style={{ color: "var(--ink-on-hero-muted)", margin: 0, maxWidth: "42rem" }}>
+                  Choose a conversation setting to prepare your voice, or open the clinic relay directly.
+                </p>
+              </div>
+              <span className="svara-badge svara-badge-mint font-mono">
+                HINDI · HINGLISH · ENGLISH
+              </span>
             </div>
-            <h1>Where would you like to talk?</h1>
-            <p style={{ margin: 0, maxWidth: "42rem" }}>
-              Choose a conversation setting to prepare your voice, or open the clinic relay directly.
-            </p>
           </div>
-        </div>
+        </section>
 
         <div className="places">
-          {scenes.map(scene => (
-            <a data-scan key={scene.id} href={`/voice?scene=${scene.id}`}>
-              <strong>{scene.name}</strong>
-              <span>{scene.goal}</span>
+          {entries.map(entry => (
+            <a data-scan key={entry.href} href={entry.href} className="svara-scene-card svara-lab-bracket">
+              <div className="svara-scene-top">
+                <span className="font-mono svara-tabular-num svara-scene-num">{entry.num}</span>
+                <span className="font-mono svara-scene-tag">{entry.tag}</span>
+              </div>
+              <strong>{entry.name}</strong>
+              <span>{entry.goal}</span>
             </a>
           ))}
-          <a data-scan href="/patient">
-            <strong>At the clinic</strong>
-            <span>Discuss an appointment with a receptionist on a second device.</span>
-          </a>
         </div>
 
-        <section>
+        <section className="svara-mint-band">
           <div className="actions" style={{ margin: 0 }}>
             <a data-scan className="button primary" href="/voice">My voice and free-form messages</a>
             <a className="button" href="/lab">Test lab</a>
